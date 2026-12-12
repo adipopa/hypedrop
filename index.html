@@ -4,10 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>HypeDrop</title>
-<meta name="claude:search" content="A one-page pitch for HypeDrop, a live auction for the peak moments of a concert. A cloud of green particles follows the scroll and morphs from a sphere into an audio equalizer, a festival stage with LED screens, and spinning vinyl rings, next to short sections about the hype score and the screens. Dark festival style with condensed headlines.">
+<meta name="claude:search" content="A one-page pitch for HypeDrop, a live auction for the peak moments of a concert. A cloud of green particles follows the scroll and morphs from a dotted figure holding a sphere ringed by orbiting partner logos into an audio equalizer, a dotted festival stage whose LED screens show the artist visuals with a small brand moment blended into one corner, and an auction room seen from the back, with an auctioneer striking a gavel and bidders raising paddles, next to short sections about the hype score and the screens. Dark festival style with condensed headlines.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
+<meta name="description" content="HypeDrop sells the seconds a crowd never forgets: live, small brand moments on festival LED screens, timed to the drop.">
+<meta property="og:title" content="HypeDrop">
+<meta property="og:description" content="We sell the seconds a crowd never forgets.">
+<meta name="theme-color" content="#050506">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23050506'/%3E%3Cpath d='M8 10h16l-8 13z' fill='%232BFF1C'/%3E%3C/svg%3E">
+<link rel="preload" href="brands/beachplease.png" as="image">
 <style>
 html,body{background:#050506;transition:background .8s cubic-bezier(.76,0,.24,1),color .8s}
 body.inv{background:#f4f4f2;color:#0d0d0d}
@@ -24,14 +30,18 @@ main{position:relative;z-index:1}
 .s.r .txt{grid-column:2}
 .s.c{grid-template-columns:minmax(0,1fr);text-align:center;justify-items:center}
 @media(max-width:800px){.s,.s.r{grid-template-columns:minmax(0,1fr)}.s.r .txt{grid-column:1}.s{align-items:end;padding-bottom:12vh}}
-.txt{max-width:520px}
+.txt{max-width:490px}
 .num{font:700 13px Inter,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:var(--meta);display:flex;align-items:center;gap:10px}
 .txt h2{font-size:clamp(44px,6vw,80px);margin:16px 0 18px;line-height:1}
 .txt p{color:var(--body);font-size:17px;margin:0}
 body.inv .txt p,body.inv .num{color:#4a4a4f}
 body.inv .g{color:#0d0d0d;background:var(--g);padding:0 .08em}
-.hero h1{font-size:clamp(84px,17vw,230px);margin:18px 0 10px}
+.hero{min-height:165vh;align-items:start;padding-top:200px}
+.herotxt{position:sticky;top:24vh;max-width:560px}
+.herotxt .ctas{justify-content:flex-start}
+.hero h1{font-size:clamp(76px,11vw,168px);margin:18px 0 10px}
 .hero p{color:var(--body);font-size:clamp(17px,2vw,21px);margin:0 0 28px}
+@media(max-width:800px){#screens{padding-top:56vh}.hero{min-height:150vh}.herotxt{top:auto;bottom:6vh;align-self:end;position:sticky}}
 .ctas{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
 .scrollcue{margin-top:56px;font:700 12px Inter,sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--meta)}
 .reveal>*{opacity:0;transform:translateY(28px);transition:opacity .9s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1)}
@@ -41,6 +51,45 @@ body.inv .g{color:#0d0d0d;background:var(--g);padding:0 .08em}
 .mq div{display:flex;gap:36px;width:max-content;animation:mq 34s linear infinite;align-items:center}
 .mq .d{font-size:clamp(36px,5vw,64px)}
 @keyframes mq{to{transform:translateX(-50%)}}
+.partners{position:relative;z-index:1;background:#050506;max-width:1100px;margin:0 auto;padding:40px 16px 56px;border-top:1px solid var(--line)}
+.plogos{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:clamp(24px,5vw,64px);margin-top:28px}
+.plogos img{height:clamp(30px,4vw,48px);width:auto;opacity:.85;transition:opacity .3s}
+.plogos img:hover{opacity:1}
+.pts{list-style:none;margin:22px 0 0;padding:0;display:grid;gap:10px}
+.pts li{display:flex;gap:12px;align-items:baseline;color:var(--body)}
+.pts li .tri{flex:none;transform:translateY(-2px)}
+.pts b{color:var(--ink)}
+.txt p.small{margin-top:22px;padding:14px 16px;border-left:2px solid var(--g);background:rgba(43,255,28,.06);color:var(--ink)}
+@media(max-width:800px){.screens{grid-template-columns:minmax(0,1fr)}}
+.demo{min-width:0}
+.brandrow{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-top:14px}
+.brandrow button{height:48px;border-radius:12px;border:2px solid transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:8px;transition:transform .25s cubic-bezier(.2,.7,.2,1),border-color .25s,box-shadow .25s}
+.brandrow button img{max-width:100%;max-height:26px;display:block}
+.brandrow button[aria-pressed=true]{border-color:#fff;box-shadow:0 0 0 3px var(--g);transform:translateY(-2px)}
+@media(max-width:560px){.brandrow{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.slotinfo{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-top:16px;min-height:58px}
+.si{display:flex;flex-direction:column;gap:2px;transition:opacity .35s ease,transform .35s ease}
+.si.swap{opacity:0;transform:translateY(8px)}
+.si b{font-size:28px}
+.si span{color:var(--body);font-size:15px}
+.chipbtn{font:700 12px Inter,sans-serif;text-transform:uppercase;letter-spacing:.04em;border-radius:999px;padding:10px 14px;min-height:40px;border:1px solid rgba(239,68,68,.6);background:rgba(239,68,68,.1);color:#ff8a8a;cursor:pointer;transition:all .3s}
+.chipbtn.off{border-color:rgba(255,255,255,.18);background:var(--card2);color:var(--body)}
+.tree{position:absolute;top:18px;left:50%;transform:translateX(-50%);z-index:30;width:min(560px,94vw);display:flex;flex-direction:column;align-items:center}
+.tname{font-family:Anton,Impact,sans-serif;font-size:clamp(40px,6vw,58px);line-height:1;letter-spacing:.01em;color:#f2f2f2;text-decoration:none;padding:6px 14px;border-radius:12px;transition:transform .5s cubic-bezier(.2,.7,.2,1),text-shadow .5s}
+.tname span{color:var(--g)}
+.tree:hover .tname,.tree.open .tname,.tname:focus-visible{transform:scale(1.06);text-shadow:0 0 14px rgba(43,255,28,.8),0 0 36px rgba(43,255,28,.45),0 0 70px rgba(43,255,28,.2)}
+.branches{width:76%;height:34px;overflow:visible}
+.branches path{fill:none;stroke:rgba(43,255,28,.32);stroke-width:1.5;vector-effect:non-scaling-stroke;stroke-dasharray:4 4;transition:stroke .4s}
+.tree:hover .branches path,.tree.open .branches path{stroke:rgba(43,255,28,.9);animation:flow 1s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-16}}
+.tbtns{display:flex;justify-content:space-between;width:100%;gap:6px;margin-top:2px}
+.tbtns a{font:700 clamp(12px,1.5vw,15px)/1 Inter,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.05em;color:#d8d8dc;text-decoration:none;padding:11px 18px;border-radius:999px;background:rgba(18,18,20,.8);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);opacity:.75;transform:scale(.9);transition:transform .5s cubic-bezier(.2,.7,.2,1),opacity .4s,background .3s,color .3s,box-shadow .3s}
+.tbtns a.live{background:var(--g);color:#0d0d0d;border-color:var(--g)}
+.tree:hover .tbtns a,.tree.open .tbtns a,.tbtns a:focus-visible{opacity:1;transform:scale(1.14)}
+.tree:hover .tbtns a:nth-child(2),.tree.open .tbtns a:nth-child(2){transition-delay:.06s}
+.tree:hover .tbtns a:nth-child(3),.tree.open .tbtns a:nth-child(3){transition-delay:.12s}
+.tbtns a:hover{background:#232326;color:#fff;box-shadow:0 0 18px rgba(43,255,28,.35)}
+.tbtns a.live:hover{background:var(--g2);color:#0d0d0d;box-shadow:0 0 24px rgba(43,255,28,.6)}
 .foot{position:relative;z-index:1;color:var(--meta);font-size:13px;text-align:center;padding:0 16px 40px}
 @media (prefers-reduced-motion:reduce){.reveal>*{opacity:1;transform:none}}
 </style>
@@ -48,18 +97,16 @@ body.inv .g{color:#0d0d0d;background:var(--g);padding:0 .08em}
 <body>
 <canvas id="fx" aria-hidden="true"></canvas>
 
-<nav class="nav">
-  <div class="logo">HYPE<span>DROP</span></div>
-  <div class="sp"></div>
-  <a class="lk" href="#hype">Hype score</a>
-  <a class="lk" href="#screens">Screens</a>
-    <a class="btn p" href="screen.html">Live demo</a>
-</nav>
+<header class="tree" id="tree">
+  <a class="tname" href="#top" aria-label="HypeDrop, back to top">HYPE<span>DROP</span></a>
+  <svg class="branches" viewBox="0 0 300 34" preserveAspectRatio="none" aria-hidden="true"><path d="M150 0 C150 18 50 14 50 34"/><path d="M150 0 V34"/><path d="M150 0 C150 18 250 14 250 34"/></svg>
+  <nav class="tbtns" aria-label="Sections"><a href="#hype">Hype score</a><a href="#screens">Screens</a><a class="live" href="screen.html">Live demo</a></nav>
+</header>
 
 <main>
-  <section class="s c hero sec" id="top" data-shape="0">
-    <div class="reveal">
-      <div class="eyebrow" style="justify-content:center">HACKSTAGE 2026<i class="tri"></i>Brand partnerships</div>
+  <section class="s hero sec" id="top" data-shape="0">
+    <div class="reveal herotxt">
+      <div class="eyebrow">HACKSTAGE 2026<i class="tri"></i>Brand partnerships</div>
       <h1 class="d">Hype<span class="g">drop</span></h1>
       <p>We sell the seconds a crowd never forgets.</p>
       <div class="ctas"><a class="btn p" href="screen.html">Open the live stage</a><a class="btn" href="bid.html">Bid from your phone</a></div>
@@ -80,8 +127,14 @@ body.inv .g{color:#0d0d0d;background:var(--g);padding:0 .08em}
   <section class="s sec" id="screens" data-shape="2">
     <div class="txt reveal">
       <div class="num">02<i class="tri"></i>The screens</div>
-      <h2 class="d">Your brand on the <span class="g">exact</span> screen.</h2>
-      <p>Brands pick the LED screens they want, the big ones beside the stage or the outer ones, and see their ad on the real stage before they bid.</p>
+      <h2 class="d">Small ad. <span class="g">Big moment.</span></h2>
+      <p>No full-screen takeovers. The brand moment sits small in a corner of the LED screens, only for a few seconds on the drop, and takes the colours and style of each artist's visuals. The show stays the artist's.</p>
+      <ul class="pts">
+        <li><i class="tri"></i><span><b>Small</b> · a corner of the screen, never all of it</span></li>
+        <li><i class="tri"></i><span><b>Blends in</b> · same colours and style as the artist's visuals</span></li>
+        <li><i class="tri"></i><span><b>Short</b> · a few seconds, right on the peak</span></li>
+      </ul>
+      <p class="small">We want every brand, from a local coffee shop to a national bank, to steal the spotlight for a few seconds.</p>
     </div>
   </section>
 
@@ -94,23 +147,172 @@ body.inv .g{color:#0d0d0d;background:var(--g);padding:0 .08em}
     </div>
   </section>
 </main>
-<p class="foot">Built in 24 hours at HACKSTAGE 2026, Bucharest. Demo with fictional brands and fake money.</p>
+<section class="partners reveal">
+  <div class="eyebrow" style="justify-content:center">Built at HACKSTAGE 2026<i class="tri"></i>Bucharest</div>
+  <div class="plogos">
+    <img src="brands/globalrecords.png" alt="Global Records Group">
+    <img src="brands/beachplease.png" alt="Beach, Please!">
+    <img src="brands/nibiru.png" alt="NIBIRU">
+    <img src="brands/selly.png" alt="Selly Media Network">
+    <img src="brands/vidra.png" alt="Vidra Productions">
+  </div>
+</section>
+<p class="foot">Built in 24 hours. Demo with fake money; partner logos shown for demonstration.</p>
 
 <script>
 {
 const cv = document.getElementById('fx'), ctx = cv.getContext('2d');
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const N = innerWidth < 700 ? 1300 : 2600;
+const N = innerWidth < 700 ? 1600 : 3400;
 const R = i => { let x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
 
 /* ---------- shapes: unit space, y up ---------- */
+const NF = Math.round(N * .56), NS = N - NF;
+const SPH = { x: .37, y: .62, r: .24 };      // the held sphere (unit space)
+function figureShape() {
+  const c = document.createElement('canvas'); c.width = 300; c.height = 420;
+  const g = c.getContext('2d'); g.fillStyle = g.strokeStyle = '#fff'; g.lineCap = 'round'; g.lineJoin = 'round';
+  g.beginPath(); g.arc(150, 72, 27, 0, 7); g.fill();
+  g.beginPath(); g.moveTo(106, 120); g.quadraticCurveTo(150, 104, 194, 120); g.lineTo(184, 238); g.lineTo(116, 238); g.closePath(); g.fill();
+  g.lineWidth = 22; g.beginPath(); g.moveTo(112, 128); g.lineTo(94, 192); g.lineTo(90, 252); g.stroke();
+  g.beginPath(); g.moveTo(188, 128); g.lineTo(222, 80); g.lineTo(236, 34); g.stroke();
+  g.beginPath(); g.arc(238, 24, 13, 0, 7); g.fill();
+  g.lineWidth = 28; g.beginPath(); g.moveTo(132, 234); g.lineTo(124, 302); g.lineTo(120, 394); g.stroke();
+  g.beginPath(); g.moveTo(168, 234); g.lineTo(176, 302); g.lineTo(182, 394); g.stroke();
+  const d = g.getImageData(0, 0, 300, 420).data, out = [], sc = 1.6 / 420;
+  let k = 0;
+  while (out.length < NF && k < NF * 60) {
+    const px = Math.floor(R(k * 1.37 + .5) * 300), py = Math.floor(R(k * 2.91 + .3) * 420); k++;
+    if (d[(py * 300 + px) * 4 + 3] > 128) out.push([(px - 150) * sc, (210 - py) * sc - .35, (R(k * 4.7) - .5) * .1]);
+  }
+  while (out.length < NF) out.push(out[out.length % Math.max(1, out.length)] || [0, 0, 0]);
+  return out;
+}
+const FIG = figureShape();
+const SPHU = Array.from({ length: NS }, (_, i) => { const g = Math.PI * (3 - Math.sqrt(5)), y = 1 - (i / (NS - 1)) * 2, r = Math.sqrt(1 - y * y); return [Math.cos(g * i) * r, y, Math.sin(g * i) * r]; });
+function heroAt(t, out) {
+  for (let i = 0; i < NF; i++) { out[i][0] = FIG[i][0]; out[i][1] = FIG[i][1]; out[i][2] = FIG[i][2]; }
+  const a = t * .5, ca = Math.cos(a), sa = Math.sin(a);
+  for (let j = 0; j < NS; j++) { const u = SPHU[j], o = out[NF + j]; o[0] = SPH.x + (u[0] * ca - u[2] * sa) * SPH.r; o[1] = SPH.y + u[1] * SPH.r; o[2] = (u[0] * sa + u[2] * ca) * SPH.r; }
+  return out;
+}
+function floorGrid() { const a = [], cols = 64, rows = Math.ceil(N / cols); for (let i = 0; i < N; i++) { const c = i % cols, r = Math.floor(i / cols); a.push([-1.5 + 3 * c / (cols - 1), -.62, -1.1 + 2.2 * r / (rows - 1)]); } return a; }
+/* ---------- auction room, seen from the back of the room ---------- */
+// little-person pictogram seen from behind (head + shoulders + back), sampled into dots
+const PICTO = (() => {
+  const c = document.createElement('canvas'); c.width = 40; c.height = 56; const g = c.getContext('2d'); g.fillStyle = '#fff';
+  g.beginPath(); g.arc(20, 10, 8.5, 0, 7); g.fill();
+  g.beginPath(); g.moveTo(5, 56); g.lineTo(5, 33); g.quadraticCurveTo(5, 21, 17, 21); g.lineTo(23, 21); g.quadraticCurveTo(35, 21, 35, 33); g.lineTo(35, 56); g.closePath(); g.fill();
+  const d = g.getImageData(0, 0, 40, 56).data, px = [];
+  for (let y = 0; y < 56; y++) for (let x = 0; x < 40; x++) if (d[(y * 40 + x) * 4 + 3] > 128) px.push([x / 40, y / 56]);
+  return px;
+})();
+function textDots(lines, font, want) {
+  const W0 = 260, H0 = 260, c = document.createElement('canvas'); c.width = W0; c.height = H0; const g = c.getContext('2d');
+  g.fillStyle = '#fff'; g.font = font; g.textAlign = 'center'; g.textBaseline = 'middle'; try { g.letterSpacing = '5px'; } catch (e) {}
+  lines.forEach((ln, i) => g.fillText(ln, W0 / 2, H0 * (i + .5) / lines.length + 6));
+  const d = g.getImageData(0, 0, W0, H0).data;
+  let best = [];
+  for (let st = 1; st <= 10; st++) { const px = []; for (let y = 0; y < H0; y += st) for (let x = 0; x < W0; x += st) if (d[(y * W0 + x) * 4 + 3] > 128) px.push([x / W0, y / H0]); best = px; if (px.length <= want) break; }
+  return best;
+}
+const AUC = (() => {
+  const pts = [], dyn = [], people = [], cols = [-.75, .75], rowsZ = [.62, .26, -.1, -.46];
+  rowsZ.forEach((z, r) => cols.forEach((cx, c) => { for (let q = 0; q < 3; q++) people.push({ x: cx + (q - 1) * .19, z, h: (R(r * 31 + c * 7 + q) - .5) * .025 }); }));
+  let k = 1;
+  const box = (n, x0, x1, y0, y1, z) => { for (let j = 0; j < n; j++, k++) pts.push([x0 + (x1 - x0) * R(k * 1.3), y0 + (y1 - y0) * R(k * 2.9), z]); };
+  const ln = (n, a, b) => { for (let j = 0; j < n; j++, k++) { const t = R(k * 3.7); pts.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]); } };
+  const ball = (n, cx, cy, cz, r) => { for (let j = 0; j < n; j++, k++) { const u = R(k * 1.7) * 2 - 1, th = R(k * 2.3) * Math.PI * 2, rr = Math.sqrt(1 - u * u); pts.push([cx + Math.cos(th) * rr * r, cy + u * r, cz + Math.sin(th) * rr * r]); } };
+  // the audience: little people, two blocks, an empty aisle in the middle as a road to the auctioneer
+  const per = Math.floor(N * .3 / people.length);
+  people.forEach(P => { for (let j = 0; j < per; j++, k++) { const q = PICTO[Math.floor(R(k * 1.9) * PICTO.length)]; pts.push([P.x + (q[0] - .5) * .14, -.18 + P.h - q[1] * .2 + .05, P.z + (R(k * 6.1) - .5) * .03]); } });
+  rowsZ.forEach(z => cols.forEach(cx => ln(Math.floor(N * .008), [cx - .3, -.36, z + .07], [cx + .3, -.36, z + .07])));
+  // auctioneer, podium, sound block, lot board
+  box(Math.floor(N * .06), -.24, .24, -.46, -.1, -.8); ln(Math.floor(N * .012), [-.27, -.09, -.8], [.27, -.09, -.8]);
+  box(Math.floor(N * .04), -.11, .11, -.1, .1, -.88); ball(Math.floor(N * .025), 0, .18, -.88, .065);
+  box(Math.floor(N * .006), .16, .25, -.09, -.05, -.79);
+  const fr = Math.floor(N * .008); ln(fr, [-.7, .56, -1.05], [.7, .56, -1.05]); ln(fr, [-.7, -.06, -1.05], [.7, -.06, -1.05]); ln(fr, [-.7, -.06, -1.05], [-.7, .56, -1.05]); ln(fr, [.7, -.06, -1.05], [.7, .56, -1.05]);
+  // HYPEDROP painted on the floor of the aisle (filled again once the display font has loaded)
+  const nTxt = Math.floor(N * .28), txtAt = pts.length;
+  for (let j = 0; j < nTxt; j++) pts.push([0, -.45, 0]);
+  // paddles (blank) and the gavel move every frame
+  const raisers = [1, 4, 8, 11, 13, 17, 20, 22], nPad = Math.floor(N * .1 / raisers.length);
+  raisers.forEach((pi, n) => { for (let j = 0; j < nPad; j++) dyn.push({ t: 'pad', P: people[pi], ph: n * 1.7, part: j < nPad * .25 ? 'arm' : j < nPad * .4 ? 'stick' : 'disc', u: R(dyn.length * 7.1 + 3), a: R(dyn.length * 3.3 + 1) * Math.PI * 2, rr: Math.sqrt(R(dyn.length * 5.7 + 2)) }); });
+  const nGav = Math.floor(N * .05); for (let j = 0; j < nGav; j++) dyn.push({ t: 'gav', part: j < nGav * .4 ? 'arm' : j < nGav * .6 ? 'handle' : 'head', u: R(j * 7.3 + 11), v: R(j * 2.1 + 5) });
+  // road edges take whatever is left
+  const left = Math.max(0, N - dyn.length - pts.length), a3 = Math.floor(left / 3);
+  ln(a3, [-.48, -.45, .95], [-.48, -.45, -.72]); ln(a3, [.48, -.45, .95], [.48, -.45, -.72]); ln(left - 2 * a3, [-1.1, -.45, -.72], [1.1, -.45, -.72]);
+  pts.length = Math.min(pts.length, N - dyn.length);
+  const paint = font => {
+    const px = textDots(['HYPE', 'DROP'], font, nTxt); if (!px.length) return;
+    for (let j = 0; j < nTxt; j++) { const q = px[j % px.length], P = pts[txtAt + j];
+      P[0] = -.45 + q[0] * .9; P[1] = -.45; P[2] = -.12 + q[1] * 1.05; } // HYPE farther, DROP nearer: painted on the floor like road markings
+  };
+  paint('900 118px "Arial Black", Impact, sans-serif');
+  if (document.fonts) document.fonts.ready.then(() => paint('400 128px Anton, Impact, sans-serif'));
+  return { pts, dyn, txtAt, txtEnd: txtAt + nTxt, raisers: raisers.map((pi, n) => ({ P: people[pi], ph: n * 1.7, r: 0, up: false, amt: 0 })) };
+})();
+const smooth = x => x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x);
+let GAVEL = 0, BID = 150;
+const GLYPHS = {};
+function buildGlyphs() {
+  '$0123456789,'.split('').forEach(ch => { const c = document.createElement('canvas'); c.width = 40; c.height = 56; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.font = '400 50px Anton, Impact, sans-serif'; g.textBaseline = 'middle'; const w = Math.ceil(g.measureText(ch).width) + 2; g.fillText(ch, 1, 30); const d = g.getImageData(0, 0, 40, 56).data, px = []; for (let y = 0; y < 56; y += 2) for (let x = 0; x < w; x += 2) if (d[(y * 40 + x) * 4 + 3] > 120) px.push([x / 56, y / 56]); GLYPHS[ch] = { px, w: w / 56 }; });
+}
+buildGlyphs();
+if (document.fonts) document.fonts.ready.then(buildGlyphs);
+let FLOOR_TXT = [];
+function buildFloorText() {
+  const W0 = 520, H0 = 520, c = document.createElement('canvas'); c.width = W0; c.height = H0; const g = c.getContext('2d');
+  g.fillStyle = '#fff'; g.font = '400 250px Anton, Impact, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  try { g.letterSpacing = '12px'; } catch (e) {}
+  g.fillText('HYPE', W0 / 2, H0 * .27); g.fillText('DROP', W0 / 2, H0 * .77);
+  const d = g.getImageData(0, 0, W0, H0).data, px = [], st = 5;
+  for (let y = 0; y < H0; y += st) for (let x = 0; x < W0; x += st) if (d[(y * W0 + x) * 4 + 3] > 110) px.push([x / W0, y / H0]);
+  FLOOR_TXT = px;
+}
+buildFloorText();
+if (document.fonts) document.fonts.ready.then(buildFloorText);
+function auctionAt(t, out) {
+  const ns = AUC.pts.length;
+  for (let i = 0; i < ns; i++) { const p = AUC.pts[i]; out[i][0] = p[0]; out[i][1] = p[1]; out[i][2] = p[2]; }
+  const per = 1.5, ph = (t % per) / per;
+  const ga = ph < .14 ? 1.15 - 1.55 * smooth(ph / .14) : -.4 + 1.55 * smooth((ph - .14) / .86);
+  GAVEL = ph;
+  // raised hands carry the bid: each new raise beats the last one
+  AUC.raisers.forEach(Rz => {
+    const P = Rz.P, r = smooth(Math.sin(t * 1.05 + Rz.ph) * 1.6 - .25);
+    Rz.r = r; Rz.hx = P.x + .09; Rz.hy = -.23 + P.h - .08 + r * .34; Rz.z = P.z;
+    if (r > .5 && !Rz.up) { Rz.up = true; BID = BID > 2400 ? 150 : BID + [25, 50, 50, 100][Math.floor(Math.random() * 4)]; Rz.amt = BID; }
+    if (r < .15) Rz.up = false;
+  });
+  const gx = .12, gy = .06, gz = -.88, ca = Math.cos(ga), sa = Math.sin(ga);
+  AUC.dyn.forEach((d, j) => {
+    const o = out[ns + j];
+    if (d.t === 'pad') {
+      const P = d.P, r = smooth(Math.sin(t * 1.05 + d.ph) * 1.6 - .25);
+      const sx = P.x + .06, sy = -.22 + P.h, hx = sx + .03, hy = sy - .08 + r * .34;
+      if (d.part === 'arm') { o[0] = sx + (hx - sx) * d.u; o[1] = sy + (hy - sy) * d.u; o[2] = P.z; }
+      else if (d.part === 'stick') { o[0] = hx; o[1] = hy + d.u * .07; o[2] = P.z; }
+      else { o[0] = hx + (d.u - .5) * .01; o[1] = hy + .07 + d.u * .02; o[2] = P.z; }
+    } else {
+      const hx = gx + ca * .17, hy = gy + sa * .17;
+      if (d.part === 'arm') { o[0] = gx + ca * .17 * d.u; o[1] = gy + sa * .17 * d.u; o[2] = gz; }
+      else if (d.part === 'handle') { o[0] = hx + ca * .08 * d.u; o[1] = hy + sa * .08 * d.u; o[2] = gz; }
+      else { const cx = hx + ca * .08, cy = hy + sa * .08, along = (d.u - .5) * .1, across = (d.v - .5) * .04; o[0] = cx - sa * along + ca * across; o[1] = cy + ca * along + sa * across; o[2] = gz; }
+    }
+  });
+  return out;
+}
 function sphere() { const a = []; const g = Math.PI * (3 - Math.sqrt(5)); for (let i = 0; i < N; i++) { const y = 1 - (i / (N - 1)) * 2, r = Math.sqrt(1 - y * y), t = g * i; a.push([Math.cos(t) * r * .95, y * .95, Math.sin(t) * r * .95]); } return a; }
 function rect(a, n, x0, x1, y0, y1, z) { for (let k = 0; k < n; k++) a.push([x0 + (x1 - x0) * R(a.length * 3.1), y0 + (y1 - y0) * R(a.length * 7.7), z]); }
 function line(a, n, p, q) { for (let k = 0; k < n; k++) { const t = R(a.length * 5.3); a.push([p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t, p[2] + (q[2] - p[2]) * t]); } }
+const SCREENS = [[-1.12, -.9, -.02, .22], [.9, 1.12, -.02, .22], [-.78, -.48, -.05, .3], [.48, .78, -.05, .3]];
+const INSETS = [[-.78 + .3 * .4, -.78 + .3 * .96, -.05 + .35 * .05, -.05 + .35 * .4, -.1], [.48 + .3 * .4, .48 + .3 * .96, -.05 + .35 * .05, -.05 + .35 * .4, -.1]];
+const NSCR = Math.ceil(N * .08) * 2 + Math.ceil(N * .2) * 2;
 function stageShape() {
   const a = [], n = N;
   rect(a, n * .08, -1.12, -.9, -.02, .22, -.05); rect(a, n * .08, .9, 1.12, -.02, .22, -.05);   // outer screens
-  rect(a, n * .13, -.78, -.48, -.05, .3, -.1); rect(a, n * .13, .48, .78, -.05, .3, -.1);      // main screens
+  rect(a, n * .2, -.78, -.48, -.05, .3, -.1); rect(a, n * .2, .48, .78, -.05, .3, -.1);      // main screens
   const e = [[[-.38, -.45, -.2], [-.38, .52, -.2]], [[.38, -.45, -.2], [.38, .52, -.2]], [[-.45, .52, -.2], [.45, .52, -.2]], [[-.45, .52, -.2], [-.3, .6, -.3]], [[.45, .52, -.2], [.3, .6, -.3]], [[-.3, .6, -.3], [.3, .6, -.3]],
     [[-.9, -.45, .25], [.9, -.45, .25]], [[-.9, -.45, -.25], [.9, -.45, -.25]], [[-.63, -.45, -.1], [-.63, -.05, -.1]], [[.63, -.45, -.1], [.63, -.05, -.1]], [[-1.01, -.45, -.05], [-1.01, -.02, -.05]], [[1.01, -.45, -.05], [1.01, -.02, -.05]]];
   e.forEach(([p, q]) => line(a, n * .018, p, q));
@@ -127,9 +329,9 @@ function eqAt(t, out) {
   }
   return out;
 }
-const SH = [sphere(), Array.from({ length: N }, () => [0, 0, 0]), stageShape(), rings()];
+const SH = [Array.from({ length: N }, () => [0, 0, 0]), Array.from({ length: N }, () => [0, 0, 0]), stageShape(), Array.from({ length: N }, () => [0, 0, 0])];
 // per shape: horizontal offset (fraction of half-width), scale, spin, tilt
-const CONF = [{ ox: 0, sc: 1, spin: 1, tilt: .2 }, { ox: -.5, sc: .95, spin: 0, tilt: .15 }, { ox: .48, sc: .95, spin: 0, tilt: .18 }, { ox: -.48, sc: 1.05, spin: 1, tilt: 1.05 }];
+const CONF = [{ ox: .5, sc: .82, spin: 0, tilt: .06, dy: .09 }, { ox: -.5, sc: .95, spin: 0, tilt: .15 }, { ox: .44, sc: 1.12, spin: 0, tilt: .1 }, { ox: -.5, sc: .92, spin: 0, tilt: .62, sw: .14 }];
 const NARROW = () => innerWidth < 800;
 
 /* ---------- scroll position → shape a, shape b, mix ---------- */
@@ -153,46 +355,150 @@ function invCheck() { if (!inv) return; const r = inv.getBoundingClientRect(); d
 
 /* ---------- draw ---------- */
 const P = Array.from({ length: N }, () => [0, 0, 0]);
+const LOGOS = ['globalrecords', 'cocacola', 'beachplease', 'emag', 'nibiru', 'oppo', 'selly', 'takis', 'vidra', 'mastercard', 'orange'].map(n => { const im = new Image(); im.src = 'brands/' + n + '.png'; return im; });
 let W = 0, H = 0, dpr = 1, first = true;
-function size() { dpr = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; }
+let LAST = 0, FT = 16, STEP = 1, slowN = 0, fastN = 0;
+function size() { dpr = STEP > 1 ? 1 : Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; }
 size(); addEventListener('resize', size);
 const wrapA = a => Math.atan2(Math.sin(a), Math.cos(a));
+/* ---------- the small brand moment, drawn as LED dots in the artist's colour ---------- */
+const AD_BRANDS = ['emag', 'cocacola', 'oppo', 'orange', 'mastercard'];
+const DOTMAPS = {};
+AD_BRANDS.forEach(id => { const im = new Image(); im.onload = () => {
+  const cols = 44, rows = Math.max(6, Math.round(cols * im.naturalHeight / im.naturalWidth)), c = document.createElement('canvas'); c.width = cols; c.height = rows;
+  const g = c.getContext('2d'); g.drawImage(im, 0, 0, cols, rows); const d = g.getImageData(0, 0, cols, rows).data, pts = [];
+  for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) { const o = (y * cols + x) * 4; if (d[o + 3] > 90) pts.push([x / (cols - 1), y / (rows - 1)]); }
+  DOTMAPS[id] = { pts, ar: cols / rows };
+}; im.src = 'brands/' + id + '.png'; });
+function drawAds(t, vis, proj) {
+  const cyc = 3.2, k = Math.floor(t / cyc), ph = (t % cyc) / cyc, id = AD_BRANDS[k % AD_BRANDS.length], dm = DOTMAPS[id];
+  const fade = Math.min(1, ph * 6, (1 - ph) * 6);
+  INSETS.forEach((q, n) => {
+    const a = proj(q[0], q[3], q[4]), b = proj(q[1], q[2], q[4]);
+    const x0 = a[0], y0 = a[1], w = b[0] - a[0], h = b[1] - a[1];
+    // frame of the corner slot
+    ctx.globalAlpha = vis * .55; ctx.fillStyle = '#2BFF1C';
+    for (let x = x0; x <= x0 + w; x += 4) { ctx.fillRect(x, y0, 1.4, 1.4); ctx.fillRect(x, y0 + h, 1.4, 1.4); }
+    for (let y = y0; y <= y0 + h; y += 4) { ctx.fillRect(x0, y, 1.4, 1.4); ctx.fillRect(x0 + w, y, 1.4, 1.4); }
+    if (dm) {
+      const pad = .14, iw = w * (1 - 2 * pad), ih = h * (1 - 2 * pad);
+      let lw = iw, lh = lw / dm.ar; if (lh > ih) { lh = ih; lw = lh * dm.ar; }
+      const lx = x0 + (w - lw) / 2, ly = y0 + (h - lh) / 2, ds = Math.max(1.3, lw / 48);
+      ctx.globalAlpha = vis * fade; ctx.fillStyle = '#c9ffc2';
+      dm.pts.forEach(p => ctx.fillRect(lx + p[0] * lw, ly + p[1] * lh, ds, ds));
+    }
+    if (n === 0 && vis > .5 && W >= 800) { // one callout, so it reads at a glance
+      ctx.globalAlpha = (vis - .5) * 2; ctx.strokeStyle = 'rgba(242,242,242,.6)'; ctx.lineWidth = 1;
+      const cx = x0 + w / 2, ly = y0 + h + 8, ey = ly + 40;
+      ctx.beginPath(); ctx.moveTo(cx, ly); ctx.lineTo(cx, ey); ctx.stroke();
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#f2f2f2'; ctx.font = '700 12px Inter,system-ui,sans-serif'; ctx.fillText('BRAND MOMENT', cx, ey + 16);
+      ctx.fillStyle = '#b5b5b8'; ctx.font = '500 12px Inter,system-ui,sans-serif'; ctx.fillText("small · a few seconds · in the artist's colours", cx, ey + 32);
+      ctx.textAlign = 'start';
+    }
+  });
+}
+function quality(ms) {
+  const dt = LAST ? Math.min(100, ms - LAST) : 16; LAST = ms; FT += (dt - FT) * .05;
+  if (FT > 24) { if (++slowN > 45 && STEP < 3) { STEP++; slowN = 0; if (STEP > 1 && dpr > 1) { dpr = 1; cv.width = W; cv.height = H; } } } else slowN = 0;
+  if (FT < 13) { if (++fastN > 240 && STEP > 1) { STEP--; fastN = 0; } } else fastN = 0;
+}
 function frame(ms) {
+  quality(ms);
   const t = reduce ? 0 : ms / 1000;
   const [ia, ib, m0] = where(), m = ease(m0);
   if (ia === 1 || ib === 1) eqAt(t, SH[1]);
+  if (ia === 0 || ib === 0) heroAt(t, SH[0]);
+  if (ia === 3 || ib === 3) auctionAt(t, SH[3]);
   const A = SH[ia], B = SH[ib], ca = CONF[ia], cb = CONF[ib];
   const lerp = (p, q) => p + (q - p) * m;
   const nar = NARROW();
-  const ox = nar ? 0 : lerp(ca.ox, cb.ox) * W * .5, oy = nar ? -H * .14 : 0;
+  const ox = nar ? 0 : lerp(ca.ox, cb.ox) * W * .5, oy = (nar ? -H * .2 : 0) + lerp(ca.dy || 0, cb.dy || 0) * H;
   const sc = lerp(ca.sc, cb.sc) * Math.min(W * (nar ? .42 : .26), H * .36);
   const sway = Math.sin(t * .4) * .35, spin = wrapA(t * .35);
-  const ry = lerp(ca.spin ? spin : sway, cb.spin ? spin : sway), rx = lerp(ca.tilt, cb.tilt);
+  const ry = lerp(ca.spin ? spin : sway * (ca.sw ?? 1), cb.spin ? spin : sway * (cb.sw ?? 1)), rx = lerp(ca.tilt, cb.tilt);
   const scatter = Math.sin(Math.PI * m) * .55;
   const cyr = Math.cos(ry), syr = Math.sin(ry), cxr = Math.cos(rx), sxr = Math.sin(rx);
   const dark = document.body.classList.contains('inv');
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
   ctx.fillStyle = dark ? '#0d0d0d' : '#2BFF1C';
   const k = first ? 1 : .14; first = false;
+  const vis2 = ia === 2 ? (ib === 2 ? 1 : 1 - m) : ib === 2 ? m : 0;
+  const vis3 = ia === 3 ? (ib === 3 ? 1 : 1 - m) : ib === 3 ? m : 0;
+  const dynStart = AUC.pts.length;
+  // partner logos orbiting the held sphere, turned by the scroll
+  const vis = ia === 0 ? (ib === 0 ? 1 : 1 - m) : 0;
+  const proj = (x, y, z) => { const xr = x * cyr + z * syr, zr = -x * syr + z * cyr, y2 = y * cxr - zr * sxr, z2 = y * sxr + zr * cxr, f = 2.6 / (2.6 - z2 * .9); return [W / 2 + ox + xr * f * sc, H / 2 + oy - y2 * f * sc, z2, f]; };
+  const orbit = [];
+  if (vis > .01) {
+    const rot = scrollY * .006 + t * .12, n = LOGOS.length, tl = .85;
+    LOGOS.forEach((L, i) => {
+      const a = rot + i * Math.PI * 2 / n, px = Math.cos(a) * .8, pz = Math.sin(a) * .8;
+      const q = proj(SPH.x + px, SPH.y - pz * Math.sin(tl), pz * Math.cos(tl));
+      orbit.push({ L, q });
+    });
+    orbit.sort((u, v) => u.q[2] - v.q[2]);
+  }
+  const drawLogo = o => { const L = o.L; if (!L.complete || !L.naturalWidth) return; const [x, y, z, f] = o.q; const w = sc * .32 * f, h = Math.min(w * L.naturalHeight / L.naturalWidth, sc * .16 * f), ww = h * L.naturalWidth / L.naturalHeight;
+    ctx.globalAlpha = vis * (z > 0 ? .95 : .28 + .5 * (1 + z)); ctx.drawImage(L, x - ww / 2, y - h / 2, ww, h); };
+  orbit.filter(o => o.q[2] <= 0).forEach(drawLogo);
+  ctx.globalAlpha = 1;
   for (let i = 0; i < N; i++) {
     const a = A[i], b = B[i];
     const jx = (R(i * 1.9) - .5) * scatter, jy = (R(i * 2.7) - .5) * scatter, jz = (R(i * 3.5) - .5) * scatter;
-    const vib = ia === 0 && ib === 0 ? Math.sin(t * 3 + i) * .006 : 0;
+    const vib = 0;
     const tx = a[0] + (b[0] - a[0]) * m + jx + vib, ty = a[1] + (b[1] - a[1]) * m + jy, tz = a[2] + (b[2] - a[2]) * m + jz;
     const p = P[i]; p[0] += (tx - p[0]) * k; p[1] += (ty - p[1]) * k; p[2] += (tz - p[2]) * k;
     let x = p[0] * cyr + p[2] * syr, z = -p[0] * syr + p[2] * cyr, y = p[1];
     const y2 = y * cxr - z * sxr, z2 = y * sxr + z * cxr;
     const f = 2.6 / (2.6 - z2 * .9);
     const sx = W / 2 + ox + x * f * sc, sy = H / 2 + oy - y2 * f * sc;
-    const s = 1.1 + f * .9;
-    ctx.globalAlpha = Math.max(.15, Math.min(1, .35 + z2 * .45 + .25));
-    ctx.fillRect(sx, sy, s, s);
+    let s = 1.1 + f * .9;
+    let al = Math.max(.15, Math.min(1, .35 + z2 * .45 + .25));
+    if (vis2 > .01 && i < NSCR) {
+      const a0 = A[i], b0 = B[i], u = ia === 2 ? a0 : b0;
+      const wave = .3 + .7 * (.5 + .5 * Math.sin(u[0] * 11 + u[1] * 7 - t * 2.4));
+      let inAd = 0; for (const q of INSETS) if (u[0] > q[0] - .01 && u[0] < q[1] + .01 && u[1] > q[2] - .01 && u[1] < q[3] + .01) inAd = 1;
+      al = al * (1 - vis2) + vis2 * (inAd ? .12 : wave);
+    }
+    if (vis3 > .3 && (i >= dynStart || (i >= AUC.txtAt && i < AUC.txtEnd))) { ctx.fillStyle = i >= dynStart ? '#d6ffd0' : '#7dff70'; al = i >= dynStart ? 1 : .95; } else ctx.fillStyle = dark ? '#0d0d0d' : '#2BFF1C';
+    ctx.globalAlpha = al;
+    if (i % STEP === 0) ctx.fillRect(sx, sy, s * (STEP > 1 ? 1.2 : 1), s * (STEP > 1 ? 1.2 : 1));
+  }
+  orbit.filter(o => o.q[2] > 0).forEach(drawLogo);
+  if (vis2 > .02) drawAds(t, vis2, proj);
+  if (vis3 > .05 && FLOOR_TXT.length) {
+    ctx.fillStyle = '#7dff70'; ctx.globalAlpha = vis3 * .95;
+    for (let qi = 0; qi < FLOOR_TXT.length; qi += STEP) { const q = FLOOR_TXT[qi]; const pr = proj(-.45 + q[0] * .9, -.45, -.12 + q[1] * 1.05); const ds = 1.5 * pr[3] * (sc / 300); ctx.fillRect(pr[0] - ds / 2, pr[1] - ds / 2, ds, ds); }
+  }
+  if (vis3 > .05) { // bid amounts on the raised hands, facing us, sized by distance
+    ctx.fillStyle = '#eaffe6';
+    AUC.raisers.forEach(Rz => {
+      if (Rz.r < .06 || !Rz.amt) return;
+      const pr = proj(Rz.hx, Rz.hy + .1, Rz.z), hpx = .085 * pr[3] * sc, str = '$' + Rz.amt.toLocaleString('en-US');
+      const tw = str.split('').reduce((a, ch) => a + (GLYPHS[ch] ? GLYPHS[ch].w : .4), 0) * hpx;
+      let x = pr[0] - tw / 2; const y = pr[1] - hpx / 2, ds = Math.max(1.1, hpx / 15);
+      ctx.globalAlpha = vis3 * smooth(Rz.r * 1.4);
+      for (const ch of str) { const gl = GLYPHS[ch]; if (!gl) { x += hpx * .4; continue; } for (const q of gl.px) ctx.fillRect(x + q[0] * hpx, y + q[1] * hpx, ds, ds); x += gl.w * hpx + hpx * .05; }
+    });
+  }
+  if (vis3 > .05 && GAVEL > .12 && GAVEL < .45) {
+    const b = proj(.205, -.07, -.79), e = (GAVEL - .12) / .33;
+    ctx.globalAlpha = vis3 * (1 - e) * .9; ctx.fillStyle = '#c9ffc2';
+    for (let a = 0; a < 18; a++) { const an = a / 18 * Math.PI * 2, rr = (10 + e * 34) * b[3]; ctx.fillRect(b[0] + Math.cos(an) * rr, b[1] + Math.sin(an) * rr * .6, 2, 2); }
   }
   ctx.globalAlpha = 1;
   invCheck();
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
+
+/* ---------- top tree: tap the name on touch screens ---------- */
+{
+  const tr = document.getElementById('tree');
+  tr.querySelector('.tname').addEventListener('click', e => { if (matchMedia('(hover: none)').matches && !tr.classList.contains('open')) { e.preventDefault(); tr.classList.add('open'); } });
+  document.addEventListener('click', e => { if (!tr.contains(e.target)) tr.classList.remove('open'); });
+}
 
 /* ---------- reveals + marquee ---------- */
 const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) e.target.classList.add('in'); }), { threshold: .25 });
