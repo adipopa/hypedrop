@@ -1,17 +1,26 @@
-// Picks the backend: the real Supabase one when config.js has keys, otherwise the in-browser demo.
-// Add ?demo to any page URL to force the demo (simulated bidders) even when keys are set.
-// Both backends expose: kind, snapshot(), join(nick, token), bid(token, amount),
+// The Supabase backend: the only source of truth. No simulated bidders.
+// Exposes: kind, snapshot(), join(nick, token), bid(token, amount),
 // start(key), close(), reset(key), subscribe(fn), onStatus(fn).
-import { createMockLive } from './mock-live.js';
+// Without keys in config.js (or if the Supabase script didn't load) every call
+// rejects with NOT_CONFIGURED and the status stays 'offline'.
 
-export function pickBackend(demoOpts = {}) {
+export function pickBackend() {
   const cfg = window.HD_CONFIG || {};
-  const params = new URLSearchParams(location.search);
-  const forceDemo = params.has('demo');
-  if (forceDemo || !cfg.SUPABASE_URL || !cfg.SUPABASE_KEY || !window.supabase) {
-    return createMockLive({ seconds: +params.get('seconds') || 45, ...demoOpts });
+  if (!cfg.SUPABASE_URL || !cfg.SUPABASE_KEY || !window.supabase) {
+    console.error('HypeDrop: Supabase is not configured. Add SUPABASE_URL and SUPABASE_KEY to config.js.');
+    return notConfigured();
   }
   return createSupabaseLive(cfg);
+}
+
+function notConfigured() {
+  const fail = () => Promise.reject(new Error('NOT_CONFIGURED'));
+  return {
+    kind: 'none',
+    snapshot: fail, join: fail, bid: fail, start: fail, close: fail, reset: fail,
+    subscribe() { return () => {}; },
+    onStatus(fn) { fn('offline'); }
+  };
 }
 
 function createSupabaseLive(cfg) {

@@ -1,13 +1,11 @@
 // HypeDrop live demo: the only file you need to edit.
-// Paste your Supabase Project URL and anon public key (Supabase → Settings → API).
-// Leave them empty and the demo runs offline, with simulated brand auto-bids only.
+// Paste your Supabase Project URL and anon public key (Supabase → Project Settings → API).
+// Without them the pages show "Not connected": there is no offline mode and no simulated bidders.
 window.HD_CONFIG = {
-  SUPABASE_URL: '',
-  SUPABASE_KEY: '',      // the anon public key: safe to commit. Never put the presenter key here.
-  PUBLIC_URL: '',        // e.g. 'https://hypedrop.live'. The projector QR points at PUBLIC_URL + '/bid'. Empty = the URL the screen is open on.
-  CHANNEL: 'hypedrop-live',
-  AUCTION_SECONDS: 20,   // how long each auction stays open before the drop
-  BOTS: true             // simulated brand auto-bids (can be toggled on the big screen with B)
+  SUPABASE_URL: 'https://xmkqytdmggcaeomdlsmg.supabase.co',
+  // The anon public key: safe to commit. Never put the presenter key or the service_role key here.
+  SUPABASE_KEY: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inhta3F5dGRtZ2djYWVvbWRsc21nIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcwODYzODEsImV4cCI6MjExMjY2MjM4MX0.XxcAvpyCseMsxr5VzU6ovKWkqCsynp9hjeXE6WKe-FU',
+  PUBLIC_URL: ''         // e.g. 'https://hypedrop.live'. The projector QR points at PUBLIC_URL + '/bid'. Empty = the URL the screen is open on.
 };
 
 // Fictional brands. Each one comes with a pre-made visual for the LED wall.

@@ -1,13 +1,13 @@
 // Projector page: lobby with QR → live leaderboard → sold/unsold takeover over the stage footage.
-// Presenter controls only with ?key=… (or in demo mode): Space opens bidding, Shift+R resets.
+// Presenter controls only with ?key=…: Space opens bidding, Shift+R resets.
 import { pickBackend } from './backend.js';
 import { errorCopy, esc, eur, money, leaderboard, ticker, timeLeftMs, clock, winnerRow } from './core.js';
 
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
-const live = pickBackend({ autoStartMs: 0 });
+const live = pickBackend();
 const key = params.get('key');
-const presenter = live.kind === 'demo' || !!key;
+const presenter = !!key;
 const cfg = window.HD_CONFIG || {};
 
 let state = null, offset = 0, shown = '', lastClose = 0, lastEnds = null, lastTopId = null, seq = 0;
@@ -34,7 +34,11 @@ for (const id of ['qrBig', 'qrSmall']) {
 async function refresh() {
   const mine = ++seq;
   let snap;
-  try { snap = await live.snapshot(); } catch (e) { console.warn('snapshot failed', e); return; }
+  try { snap = await live.snapshot(); } catch (e) {
+    console.warn('snapshot failed', e);
+    if (!state) toast(errorCopy(e));   // nothing on screen yet: say why
+    return;
+  }
   if (mine !== seq) return;
   offset = Date.parse(snap.server_now) - Date.now();
   state = snap;
@@ -43,7 +47,7 @@ async function refresh() {
 live.subscribe(refresh);
 live.onStatus(st => {
   $('net').classList.toggle('on', st === 'online');
-  $('netTxt').textContent = live.kind === 'demo' ? 'Demo' : st === 'online' ? 'Live' : st === 'offline' ? 'Offline' : 'Reconnecting';
+  $('netTxt').textContent = live.kind === 'none' ? 'Not connected' : st === 'online' ? 'Live' : st === 'offline' ? 'Offline' : 'Reconnecting';
 });
 
 /* ---------- views ---------- */
@@ -150,7 +154,7 @@ function hint() {
   h.innerHTML = shown === 'lobby' ? '<kbd>Space</kbd> opens bidding &nbsp; <kbd>Shift</kbd>+<kbd>R</kbd> resets'
     : '<kbd>Shift</kbd>+<kbd>R</kbd> resets for the next round';
 }
-$('presenter').hidden = !presenter || live.kind === 'demo';
+$('presenter').hidden = !presenter;
 
 let toastT = null;
 function toast(msg) {

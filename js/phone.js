@@ -3,15 +3,22 @@ import { pickBackend } from './backend.js';
 import { errorCopy as copy, esc, eur, money, leaderboard, minNextBid, timeLeftMs, clock } from './core.js';
 
 const $ = id => document.getElementById(id);
-const live = pickBackend({ autoStartMs: 4000 });
+const live = pickBackend();
 const ME_KEY = 'hypedrop-me-v3';
 
+// A saved identity survives a reload: rejoining with its token returns the same bidder.
 let me = null;
-// The demo backend starts empty on every page load, so a saved identity only makes sense live.
-if (live.kind !== 'demo') { try { me = JSON.parse(localStorage.getItem(ME_KEY) || 'null'); } catch (e) {} }
+try { me = JSON.parse(localStorage.getItem(ME_KEY) || 'null'); } catch (e) {}
 const saveMe = () => { try { me ? localStorage.setItem(ME_KEY, JSON.stringify(me)) : localStorage.removeItem(ME_KEY); } catch (e) {} };
 
-let lastClose = 0, state = null, offset = 0, amount = 0, pending = false, lastTopId = null, wasTop = false, shown = '';
+let lastClose = 0, state = null, offset = 0, amount = 0, pending = false, lastTopId = null, wasTop = false, shown = '', connErr = false;
+
+// The presenter reset the auction: drop our bidder and everything we remembered about the last round.
+function forget() {
+  me = null; saveMe(); amount = 0; lastTopId = null; wasTop = false;
+  document.body.classList.remove('winning', 'outbid');
+  $('nick').value = ''; $('joinBtn').disabled = true; $('msg').textContent = '';
+}
 
 /* ---------- derived views ---------- */
 const board = leaderboard;
@@ -31,12 +38,18 @@ let seq = 0;
 async function refresh() {
   const mine = ++seq;
   let snap;
-  try { snap = await live.snapshot(); } catch (e) { console.warn('snapshot failed', e); return; }
+  try { snap = await live.snapshot(); } catch (e) {
+    console.warn('snapshot failed', e);
+    // Nothing loaded yet: show Join with the reason instead of a blank page.
+    if (!state) { show('join'); $('joinErr').textContent = copy(e); connErr = true; }
+    return;
+  }
   if (mine !== seq) return;   // a newer snapshot is already on its way
   offset = Date.parse(snap.server_now) - Date.now();
   state = snap;
-  // After a reset (or a fresh backend) our bidder is gone: back to Join.
-  if (me && !state.bidders.some(b => b.id === me.bidderId)) { me = null; saveMe(); }
+  if (connErr) { connErr = false; $('joinErr').textContent = ''; }
+  // After a reset our bidder is gone: back to Join.
+  if (me && !state.bidders.some(b => b.id === me.bidderId)) forget();
   render();
 }
 live.subscribe(refresh);
@@ -168,16 +181,8 @@ $('bidBtn').addEventListener('click', async () => {
   }
 });
 
-document.querySelectorAll('[data-again]').forEach(b => b.addEventListener('click', () => {
-  me = null; saveMe(); amount = 0; lastTopId = null; wasTop = false;
-  document.body.classList.remove('winning', 'outbid');
-  $('nick').value = ''; $('joinBtn').disabled = true; $('msg').textContent = '';
-  if (live.kind === 'demo') live.reset(); else refresh();
-}));
-
 live.onStatus(st => {
   $('net').classList.toggle('on', st === 'online');
-  $('netTxt').textContent = live.kind === 'demo' ? 'Demo' : st === 'online' ? 'Live' : st === 'offline' ? 'Offline' : 'Reconnecting';
+  $('netTxt').textContent = live.kind === 'none' ? 'Not connected' : st === 'online' ? 'Live' : st === 'offline' ? 'Offline' : 'Reconnecting';
 });
-document.querySelectorAll('[data-again]').forEach(b => { b.hidden = live.kind !== 'demo'; });
 refresh();

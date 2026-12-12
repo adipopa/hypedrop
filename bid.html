@@ -9,34 +9,39 @@
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 <style>
-:root{--bg:#000;--dock:#0e0e10}
-html,body{background:var(--bg)}
+:root{--bg:#050506;--dock:#0b0b0d}
+html,body{background:var(--bg);transition:background .8s cubic-bezier(.76,0,.24,1),color .8s}
+/* dotted live stage, drawn by js/stage-dots.js */
+#stage{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;transition:opacity .8s cubic-bezier(.76,0,.24,1)}
+body[data-view=live] #stage{opacity:.16}
+body[data-view=lost] #stage,body[data-view=unsold] #stage{opacity:.55}
+main{position:relative;z-index:1}
+.eyebrow{margin-bottom:16px}
 body{min-height:100svh;display:flex;flex-direction:column;transition:box-shadow .5s}
 [hidden]{display:none!important}
 .nav{max-width:520px}
 .nav .sp{flex:1}
 main{flex:1;width:100%;max-width:520px;margin:0 auto;padding:0 16px calc(24px + env(safe-area-inset-bottom))}
 .view{display:flex;flex-direction:column;min-height:calc(100svh - 96px)}
+/* join + waiting: the stage owns the top, the words sit under it */
+.view.staged{justify-content:flex-end;padding-top:calc(var(--stage-bottom,44svh) - 64px)}
 .d .n{font-variant-numeric:tabular-nums}
 .d .cur{font-size:.46em;margin-left:.08em;vertical-align:.62em}
 .muted{color:var(--meta)}
 
 /* join */
-.join{justify-content:center;gap:0}
-.join h1{font-size:clamp(64px,21vw,104px);margin:0 0 18px}
+.join h1{font-size:clamp(56px,17vw,96px);margin:0 0 16px}
 .join p{color:var(--body);margin:0 0 28px;max-width:34ch;font-size:17px}
-.join input{width:100%;min-height:60px;border-radius:16px;border:1px solid rgba(255,255,255,.14);background:var(--card);color:var(--ink);font:600 20px Inter,sans-serif;padding:0 18px}
+.join input{width:100%;min-height:60px;border-radius:16px;border:1px solid rgba(255,255,255,.14);background:rgba(20,20,22,.85);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:var(--ink);font:600 20px Inter,sans-serif;padding:0 18px}
 .join input::placeholder{color:var(--meta);font-weight:500}
 .join .btn{width:100%;margin-top:12px;min-height:60px;font-size:16px}
 .err{min-height:24px;margin-top:10px;color:var(--red);font-weight:600;font-size:15px}
 
 /* waiting */
-.wait{justify-content:center;position:relative}
-.wait::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(0,0,0,.55),#000 78%),url(stage-poster.jpg) center top/cover;opacity:.9}
-.wait h2{font-size:clamp(48px,15vw,76px);margin:0 0 28px;overflow-wrap:anywhere}
+.wait h2{font-size:clamp(44px,13vw,72px);margin:0 0 24px;overflow-wrap:anywhere}
 .wait .lab{font:600 15px Inter,sans-serif;color:var(--body)}
 .wait .big{font-size:clamp(56px,18vw,88px);color:var(--g);margin-top:4px}
-.pulse{display:flex;align-items:center;gap:12px;margin-top:40px;font-weight:600;color:var(--ink)}
+.pulse{display:flex;align-items:center;gap:12px;margin-top:28px;padding:14px 16px;border-left:2px solid var(--g);background:rgba(43,255,28,.06);font-weight:600;color:var(--ink)}
 .pulse i{width:10px;height:10px;border-radius:50%;background:var(--g);box-shadow:0 0 12px var(--g);animation:beat 1.4s ease-in-out infinite;flex:none}
 @keyframes beat{50%{opacity:.25;transform:scale(.7)}}
 .wait .count{margin-top:8px;color:var(--meta);font-size:15px}
@@ -51,7 +56,6 @@ main{flex:1;width:100%;max-width:520px;margin:0 auto;padding:0 16px calc(24px + 
 @keyframes tickred{50%{opacity:.55}}
 .bud{font:600 14px Inter,sans-serif;color:var(--body);padding:8px 12px;border-radius:999px;background:var(--card2)}
 .hero{margin:22px 0 6px}
-.hero .lab{font:600 15px Inter,sans-serif;color:var(--body)}
 .hero .amt{font-size:clamp(96px,33vw,168px);line-height:.86;margin:6px 0 10px;transform-origin:left 70%}
 .hero .who{font-weight:700;font-size:18px;color:var(--ink);overflow-wrap:anywhere}
 .amt.bump{animation:bump .5s cubic-bezier(.2,.9,.3,1.4)}
@@ -80,7 +84,6 @@ body.outbid{animation:outbid .9s ease-out}
 .msg{min-height:20px;margin-top:8px;text-align:center;color:var(--body);font-size:14px;font-weight:500}
 
 /* closed */
-.end{justify-content:center}
 .end h2{font-size:clamp(56px,18vw,92px);margin:0 0 8px;overflow-wrap:anywhere}
 .end .amt{font-size:clamp(80px,28vw,140px);margin:8px 0 22px}
 .end p{font-size:18px;margin:0;max-width:30ch}
@@ -89,6 +92,8 @@ body[data-view=won]{background:var(--g);color:#000}
 body[data-view=won] .nav{background:rgba(0,0,0,.08);border-color:rgba(0,0,0,.15)}
 body[data-view=won] .logo span{color:#000}
 body[data-view=won] .chip{background:rgba(0,0,0,.12);color:#000}
+body[data-view=won] .eyebrow{color:#000}
+body[data-view=won] .tri{border-top-color:#000}
 body[data-view=won] .end p{color:#000;font-weight:600}
 body[data-view=won] .end .btn{background:#000;color:#fff;border-color:#000}
 .end.won{clip-path:inset(0 0 0 0);animation:rise 1s cubic-bezier(.76,0,.24,1)}
@@ -98,6 +103,7 @@ body[data-view=won] .end .btn{background:#000;color:#fff;border-color:#000}
 </style>
 </head>
 <body data-view="">
+<canvas id="stage" aria-hidden="true"></canvas>
 <nav class="nav">
   <div class="logo">HYPE<span>DROP</span></div>
   <div class="sp"></div>
@@ -106,7 +112,8 @@ body[data-view=won] .end .btn{background:#000;color:#fff;border-color:#000}
 
 <main>
   <!-- join -->
-  <section class="view join" data-view="join" hidden>
+  <section class="view join staged" data-view="join" hidden>
+    <div class="eyebrow">HACKSTAGE 2026<i class="tri"></i>Live auction</div>
     <h1 class="d">Bid on the drop</h1>
     <p>Pick a nickname and get a fake budget. The top bid when the timer hits zero takes over the stage screens.</p>
     <form id="joinForm" novalidate>
@@ -117,7 +124,8 @@ body[data-view=won] .end .btn{background:#000;color:#fff;border-color:#000}
   </section>
 
   <!-- waiting -->
-  <section class="view wait" data-view="waiting" hidden>
+  <section class="view wait staged" data-view="waiting" hidden>
+    <div class="eyebrow">Next drop<i class="tri"></i>Brand moment</div>
     <h2 class="d" id="wName">You're in</h2>
     <div class="lab">Your budget</div>
     <div class="d big" id="wBudget"></div>
@@ -132,7 +140,7 @@ body[data-view=won] .end .btn{background:#000;color:#fff;border-color:#000}
       <span class="bud" id="budget"></span>
     </div>
     <div class="hero">
-      <div class="lab">Top bid</div>
+      <div class="eyebrow">Top bid<i class="tri"></i>Live</div>
       <div class="d amt" id="topAmt"></div>
       <div class="who" id="topWho"></div>
     </div>
@@ -140,22 +148,20 @@ body[data-view=won] .end .btn{background:#000;color:#fff;border-color:#000}
   </section>
 
   <!-- closed -->
-  <section class="view end won" data-view="won" hidden>
+  <section class="view end won staged" data-view="won" hidden>
+    <div class="eyebrow">Sold<i class="tri"></i>The slot is yours</div>
     <h2 class="d">You won</h2>
     <div class="d amt" id="wonAmt"></div>
     <p>Look up. Your moment is on the big screen.</p>
-    <button class="btn" type="button" data-again>Play again</button>
   </section>
-  <section class="view end lost" data-view="lost" hidden>
+  <section class="view end lost staged" data-view="lost" hidden>
     <h2 class="d" id="lostWho">Sold</h2>
     <div class="d amt" id="lostAmt"></div>
     <p id="lostMine"></p>
-    <button class="btn" type="button" data-again>Play again</button>
   </section>
-  <section class="view end lost" data-view="unsold" hidden>
+  <section class="view end lost staged" data-view="unsold" hidden>
     <h2 class="d">No bids</h2>
     <p>Nobody bid, so this moment stays unsold.</p>
-    <button class="btn" type="button" data-again>Play again</button>
   </section>
 </main>
 
@@ -175,5 +181,6 @@ body[data-view=won] .end .btn{background:#000;color:#fff;border-color:#000}
 <script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script type="module" src="js/phone.js"></script>
+<script src="js/stage-dots.js"></script>
 </body>
 </html>
