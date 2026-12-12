@@ -118,12 +118,15 @@ export function createMockLive({ seconds = 45, autoStartMs = 4000, bots = true }
     },
     async join(nickname) {
       const r = addBidder(nickname);
-      if (S.auction.status === 'lobby' && !startTimer) startTimer = setTimeout(start, autoStartMs);
+      if (autoStartMs && S.auction.status === 'lobby' && !startTimer) startTimer = setTimeout(start, autoStartMs);
       emit();
       return r;
     },
     async bid(token, amount) { placeBid(token, amount); emit(); },
-    reset() { fresh(); seedBots(); emit(); },
-    subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn); }
+    async start() { if (S.auction.status !== 'lobby') throw new Error('AUCTION_NOT_LOBBY'); start(); },
+    async close() {},   // the demo closes itself when the timer runs out
+    async reset() { fresh(); seedBots(); emit(); },
+    subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn); },
+    onStatus(fn) { fn('online'); }
   };
 }

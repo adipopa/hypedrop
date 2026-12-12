@@ -1,49 +1,22 @@
-// Phone bidding page. Renders one view per phase from a get_state()-shaped snapshot.
-// Runs on the in-browser mock until the Supabase client is wired in (same surface).
-import { createMockLive } from './mock-live.js';
+// Phone bidding page. Renders one view per phase from a get_state() snapshot.
+import { pickBackend } from './backend.js';
+import { errorCopy as copy, esc, eur, money, leaderboard, minNextBid, timeLeftMs, clock } from './core.js';
 
 const $ = id => document.getElementById(id);
-const params = new URLSearchParams(location.search);
-const live = createMockLive({ seconds: +params.get('seconds') || 45 });
+const live = pickBackend({ autoStartMs: 4000 });
 const ME_KEY = 'hypedrop-me-v3';
 
-const ERRORS = {
-  NICK_INVALID: 'Use 1 to 16 characters.',
-  NICK_BLOCKED: 'Pick a different nickname.',
-  AUCTION_CLOSED: 'This auction has closed. Wait for the next one.',
-  UNKNOWN_BIDDER: 'Your spot was reset. Join again.',
-  AUCTION_NOT_OPEN: 'Bidding is not open yet.',
-  AUCTION_ENDED: 'Too late, the timer ran out.',
-  BID_NOT_STEP: 'Bids go up in steps of 10 €.',
-  BID_TOO_LOW: 'Someone got there first. Your amount moved up.',
-  OVER_BUDGET: "That's more than your budget.",
-  ALREADY_TOP: "You already have the top bid."
-};
-const copy = err => ERRORS[err && err.message] || 'Could not reach the auction. Try again.';
-const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const eur = n => Math.round(n).toLocaleString('en-US') + ' €';
-const money = n => '<span class="n">' + Math.round(n).toLocaleString('en-US') + '</span><span class="cur">€</span>';
-
 let me = null;
-try { me = JSON.parse(localStorage.getItem(ME_KEY) || 'null'); } catch (e) {}
+// The demo backend starts empty on every page load, so a saved identity only makes sense live.
+if (live.kind !== 'demo') { try { me = JSON.parse(localStorage.getItem(ME_KEY) || 'null'); } catch (e) {} }
 const saveMe = () => { try { me ? localStorage.setItem(ME_KEY, JSON.stringify(me)) : localStorage.removeItem(ME_KEY); } catch (e) {} };
 
-let state = null, offset = 0, amount = 0, pending = false, lastTopId = null, wasTop = false, shown = '';
+let lastClose = 0, state = null, offset = 0, amount = 0, pending = false, lastTopId = null, wasTop = false, shown = '';
 
 /* ---------- derived views ---------- */
-function board(s) {
-  const best = new Map();
-  for (const b of s.bids) {
-    const cur = best.get(b.bidder_id);
-    if (!cur || b.amount > cur.amount) best.set(b.bidder_id, b);
-  }
-  const names = new Map(s.bidders.map(b => [b.id, b.nickname]));
-  return [...best.values()]
-    .sort((a, b) => b.amount - a.amount || Date.parse(a.created_at) - Date.parse(b.created_at))
-    .map(b => ({ ...b, nickname: names.get(b.bidder_id) || '?' }));
-}
-const timeLeft = s => s.auction.ends_at ? Math.max(0, Date.parse(s.auction.ends_at) - (Date.now() + offset)) : 0;
-const minNext = (s, top) => top ? top.amount + s.auction.min_raise : s.auction.opening_bid;
+const board = leaderboard;
+const timeLeft = s => timeLeftMs(s, offset);
+const minNext = minNextBid;
 function mode(s) {
   if (!me) return 'join';
   if (s.auction.status === 'lobby') return 'waiting';
@@ -54,8 +27,12 @@ function mode(s) {
 }
 
 /* ---------- data ---------- */
+let seq = 0;
 async function refresh() {
-  const snap = await live.snapshot();
+  const mine = ++seq;
+  let snap;
+  try { snap = await live.snapshot(); } catch (e) { console.warn('snapshot failed', e); return; }
+  if (mine !== seq) return;   // a newer snapshot is already on its way
   offset = Date.parse(snap.server_now) - Date.now();
   state = snap;
   // After a reset (or a fresh backend) our bidder is gone: back to Join.
@@ -149,8 +126,10 @@ function renderLive(rows, top) {
 
 function tick() {
   if (!state || shown !== 'live') return;
-  const ms = timeLeft(state), s = Math.ceil(ms / 1000);
-  $('timer').textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+  const ms = timeLeft(state);
+  $('timer').textContent = clock(ms);
+  // At zero, ask the server to close. It refuses until its own clock agrees, so retrying is safe.
+  if (ms === 0 && Date.now() - lastClose > 1000) { lastClose = Date.now(); live.close().catch(() => {}); }
   $('timerWrap').classList.toggle('hot', ms < 10000);
 }
 setInterval(tick, 250);
@@ -193,10 +172,12 @@ document.querySelectorAll('[data-again]').forEach(b => b.addEventListener('click
   me = null; saveMe(); amount = 0; lastTopId = null; wasTop = false;
   document.body.classList.remove('winning', 'outbid');
   $('nick').value = ''; $('joinBtn').disabled = true; $('msg').textContent = '';
-  live.reset();
+  if (live.kind === 'demo') live.reset(); else refresh();
 }));
 
-$('net').classList.add('on');
-$('netTxt').textContent = live.kind === 'demo' ? 'Demo' : 'Live';
+live.onStatus(st => {
+  $('net').classList.toggle('on', st === 'online');
+  $('netTxt').textContent = live.kind === 'demo' ? 'Demo' : st === 'online' ? 'Live' : st === 'offline' ? 'Offline' : 'Reconnecting';
+});
 document.querySelectorAll('[data-again]').forEach(b => { b.hidden = live.kind !== 'demo'; });
 refresh();
