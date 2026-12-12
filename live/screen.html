@@ -80,9 +80,9 @@ body[data-view=sold] .shade,body[data-view=unsold] .shade{background:linear-grad
 .top .d.bump{animation:bump .55s cubic-bezier(.2,.9,.3,1.4)}
 @keyframes bump{0%{transform:scale(1.12);color:#fff}}
 .mini{display:flex;gap:1.6vh;align-items:center;margin-top:auto}
-.mini .qrtile{padding:1vh;border-radius:1.2vh;box-shadow:none}
+.mini .qrtile{flex:0 0 auto;padding:1vh;border-radius:1.2vh;box-shadow:none}
 .mini .qr{width:14vh;height:14vh}
-.mini p{margin:0;font:600 2.2vh Inter,sans-serif;color:var(--body)}
+.mini p{flex:1;min-width:0;margin:0;font:600 2.2vh Inter,sans-serif;color:var(--body)}
 .mini b{display:block;color:var(--g);font-size:2.6vh;overflow-wrap:anywhere}
 .tick{list-style:none;margin:0;padding:0;display:grid;gap:.6vh}
 .tick li{display:flex;justify-content:space-between;gap:1vw;font:600 2vh Inter,sans-serif;color:var(--body);padding:.6vh 1vw;border-radius:.8vh;background:rgba(255,255,255,.05)}
