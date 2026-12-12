@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HypeDrop live auction</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+html,body{height:100%;overflow:hidden;background:#050506}
+body{font-size:clamp(14px,1.6vh,22px)}
+[hidden]{display:none!important}
+.d .cur{font-size:.46em;margin-left:.08em;vertical-align:.62em}
+.d .n{font-variant-numeric:tabular-nums}
+
+/* dotted live stage, drawn by js/screen-stage.js: the same look as the landing page */
+#stage{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:.38;transition:opacity 1.2s cubic-bezier(.76,0,.24,1)}
+body[data-view=live] #stage{opacity:.18}
+body[data-view=sold] #stage{opacity:1}
+body[data-view=unsold] #stage{opacity:.6}
+.shade{position:fixed;inset:0;z-index:1;background:transparent;transition:background 1.2s}
+body[data-view=sold] .shade,body[data-view=unsold] .shade{background:linear-gradient(180deg,rgba(5,5,6,0) 45%,rgba(5,5,6,.9) 80%)}
+
+/* corner chips */
+.chips{position:fixed;top:2.2vh;right:2.2vw;z-index:10;display:flex;gap:10px}
+.chips .chip{font-size:clamp(11px,1.2vh,16px);padding:.6em 1em;background:rgba(20,20,22,.85)}
+.brandmark{position:fixed;top:2vh;left:2.4vw;z-index:10;font-family:Anton,Impact,sans-serif;font-size:4.2vh;letter-spacing:.01em}
+.brandmark span{color:var(--g)}
+
+.view{position:fixed;inset:0;z-index:5;padding:11vh 4vw 7vh}
+
+/* ---- lobby ---- */
+.lobby{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5vw;align-items:center}
+.lobby h1{font-size:13vh;line-height:.95;margin:0}
+.lobby .url{font:700 4.4vh/1.1 Inter,sans-serif;margin-top:3.5vh;color:var(--g);overflow-wrap:anywhere}
+.lobby .how{font-size:2.6vh;color:var(--body);margin-top:1.6vh;max-width:40ch}
+.joined{display:flex;align-items:baseline;gap:1.2vw;margin-top:5vh}
+.joined .d{font-size:11vh;color:var(--ink)}
+.joined span{font:600 2.8vh Inter,sans-serif;color:var(--body)}
+.names{padding:0;display:flex;flex-wrap:wrap;gap:1vh;margin-top:2.4vh;max-height:13vh;overflow:hidden}
+.names li{list-style:none;padding:.7vh 1.4vh;border-radius:999px;background:rgba(255,255,255,.1);font:600 2.2vh Inter,sans-serif;animation:pop .5s cubic-bezier(.2,.9,.3,1.3)}
+@keyframes pop{from{opacity:0;transform:scale(.6)}}
+.qrtile{background:#fff;padding:2.4vh;border-radius:2.4vh;box-shadow:0 0 0 .6vh var(--g),0 0 8vh rgba(43,255,28,.35)}
+.qrtile .qr{width:58vh;height:58vh}
+.qr img,.qr canvas{display:block;width:100%!important;height:100%!important}
+.presenter-hint{position:fixed;left:4vw;bottom:3vh;z-index:10;display:flex;align-items:center;gap:1.4vw;font:600 1.8vh Inter,sans-serif;color:var(--meta)}
+.presenter-hint kbd{font:700 1.6vh Inter,sans-serif;padding:.3vh .9vh;border-radius:.6vh;border:1px solid rgba(255,255,255,.25);color:var(--ink)}
+.reset-btn{font:700 1.7vh Inter,sans-serif;padding:.9vh 1.8vh;border-radius:999px;border:1px solid rgba(255,255,255,.3);background:rgba(20,20,22,.85);color:var(--ink);cursor:pointer}
+.reset-btn:hover{border-color:var(--red);color:#fff;background:var(--red)}
+.reset-btn.go{background:var(--g);border-color:var(--g);color:#000}
+.reset-btn.go:hover{background:var(--g2);border-color:var(--g2);color:#000}
+
+/* ---- live ---- */
+.live{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);gap:3vw}
+.board{display:flex;flex-direction:column;min-height:0}
+.board h2{font-size:5vh;margin:0 0 1.6vh;color:var(--body)}
+.rows{position:relative;list-style:none;margin:0;padding:0;display:grid;gap:.9vh}
+.row{display:grid;grid-template-columns:7vh minmax(0,1fr) 16vh 15vh 9vh;align-items:center;gap:1.6vw;height:6.6vh;padding:0 2vw;border-radius:1.4vh;background:rgba(26,26,29,.88);border:1px solid var(--line);will-change:transform}
+.row .rk{font-family:Anton,Impact,sans-serif;font-size:4vh;color:var(--meta)}
+.row .nm{font:700 3.2vh Inter,sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .am{font-family:Anton,Impact,sans-serif;font-size:4.4vh;text-align:right;font-variant-numeric:tabular-nums}
+.row .up{font:700 2.2vh Inter,sans-serif;color:var(--g);text-align:right;white-space:nowrap}
+.row .up.open{color:var(--meta)}
+.row .ago{font:500 2vh Inter,sans-serif;color:var(--meta);text-align:right;font-variant-numeric:tabular-nums}
+.row.first{background:var(--g);border-color:var(--g);color:#000}
+.row.first .rk,.row.first .up,.row.first .ago{color:#000}
+.row.fresh{animation:flash 1s ease-out}
+@keyframes flash{0%{box-shadow:0 0 0 .5vh #fff}100%{box-shadow:none}}
+.empty{font:600 3vh Inter,sans-serif;color:var(--meta);padding:3vh 0}
+
+.side{display:flex;flex-direction:column;gap:2.4vh;min-height:0}
+.timer .lab,.top .lab{font:600 2.2vh Inter,sans-serif;color:var(--body)}
+.timer .d{font-size:13vh;font-variant-numeric:tabular-nums}
+.timer.hot .d{color:var(--red)}
+.timer.ext .d{animation:ext .7s ease-out}
+@keyframes ext{0%{transform:scale(1.15);color:#fff}}
+.top .d{font-size:16vh;color:var(--g);line-height:.88}
+.top .who{font:700 3vh Inter,sans-serif;margin-top:1vh;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.top .d.bump{animation:bump .55s cubic-bezier(.2,.9,.3,1.4)}
+@keyframes bump{0%{transform:scale(1.12);color:#fff}}
+.mini{display:flex;gap:1.6vh;align-items:center;margin-top:auto}
+.mini .qrtile{padding:1vh;border-radius:1.2vh;box-shadow:none}
+.mini .qr{width:14vh;height:14vh}
+.mini p{margin:0;font:600 2.2vh Inter,sans-serif;color:var(--body)}
+.mini b{display:block;color:var(--g);font-size:2.6vh;overflow-wrap:anywhere}
+.tick{list-style:none;margin:0;padding:0;display:grid;gap:.6vh}
+.tick li{display:flex;justify-content:space-between;gap:1vw;font:600 2vh Inter,sans-serif;color:var(--body);padding:.6vh 1vw;border-radius:.8vh;background:rgba(255,255,255,.05)}
+.tick li:first-child{color:var(--ink);animation:tin .4s ease-out}
+@keyframes tin{from{opacity:0;transform:translateY(-1vh)}}
+.tick b{color:var(--ink);font-variant-numeric:tabular-nums}
+
+/* ---- sold / unsold takeover ---- */
+.take{display:flex;flex-direction:column;justify-content:flex-end;padding-bottom:8vh;animation:curtain 1.3s cubic-bezier(.76,0,.24,1)}
+@keyframes curtain{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0 0 0 0)}}
+.take .lab{font:700 3vh Inter,sans-serif;color:var(--g)}
+.take .who{font-size:19vh;line-height:.86;margin:1vh 0;overflow-wrap:anywhere;max-width:92vw}
+.take .amt{font-size:11vh;color:var(--g)}
+.take p{font:600 3.4vh Inter,sans-serif;margin:2vh 0 0;color:var(--body)}
+.take > *{animation:up 1s cubic-bezier(.2,.7,.2,1) both}
+.take > *:nth-child(2){animation-delay:.9s}.take > *:nth-child(3){animation-delay:1.1s}.take > *:nth-child(1){animation-delay:.7s}
+@keyframes up{from{opacity:0;transform:translateY(4vh)}}
+
+.toast{position:fixed;left:50%;bottom:4vh;transform:translateX(-50%);z-index:20;padding:1.4vh 2.4vh;border-radius:999px;background:var(--red);color:#fff;font:700 2.2vh Inter,sans-serif}
+@media (prefers-reduced-motion:reduce){.take,.take>*{animation:none}}
+</style>
+</head>
+<body data-view="">
+<canvas id="stage" aria-hidden="true"></canvas>
+<div class="shade"></div>
+
+<div class="brandmark">HYPE<span>DROP</span></div>
+<div class="chips">
+  <span class="chip" id="presenter" hidden>Presenter</span>
+  <span class="chip" id="net"><i class="dot"></i><b id="netTxt">Connecting</b></span>
+</div>
+
+<!-- lobby -->
+<section class="view lobby" data-view="lobby" hidden>
+  <div>
+    <h1 class="d">Scan to bid on the drop</h1>
+    <div class="url" id="url"></div>
+    <div class="how">Pick a nickname, get a fake budget. Highest bid when the timer hits zero takes over the stage screens.</div>
+    <div class="joined"><span class="d" id="count">0</span><span id="countTxt">people in</span></div>
+    <ul class="names" id="names"></ul>
+  </div>
+  <div class="qrtile"><div class="qr" id="qrBig"></div></div>
+</section>
+
+<!-- live -->
+<section class="view live" data-view="live" hidden>
+  <div class="board">
+    <h2 class="d">Leaderboard</h2>
+    <ol class="rows" id="rows"></ol>
+  </div>
+  <div class="side">
+    <div class="timer" id="timerWrap"><div class="lab">Time left</div><div class="d" id="timer">0:45</div></div>
+    <div class="top"><div class="lab">Top bid</div><div class="d" id="topAmt"></div><div class="who" id="topWho"></div></div>
+    <ul class="tick" id="tick"></ul>
+    <div class="mini"><div class="qrtile"><div class="qr" id="qrSmall"></div></div><p>Still time to join<b id="urlSmall"></b></p></div>
+  </div>
+</section>
+
+<!-- closed -->
+<section class="view take" data-view="sold" hidden>
+  <div class="lab">Sold to</div>
+  <div class="d who" id="winName"></div>
+  <div class="d amt" id="winAmt"></div>
+</section>
+<section class="view take" data-view="unsold" hidden>
+  <div class="lab">Time's up</div>
+  <div class="d who">No bids</div>
+  <p>Nobody bid, so this moment stays unsold.</p>
+</section>
+
+<div class="presenter-hint" id="hint"><span id="hintTxt"></span><button class="reset-btn go" id="startBtn" type="button" hidden>Open bidding</button><button class="reset-btn" id="resetBtn" type="button">Reset round</button></div>
+<div class="toast" id="toast" hidden role="alert"></div>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="common.js"></script>
+<script src="js/screen-stage.js"></script>
+<script type="module" src="js/screen.js"></script>
+</body>
+</html>
