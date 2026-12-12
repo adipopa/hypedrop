@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>HypeDrop bid</title>
+<meta name="claude:search" content="A phone page for bidding on a concert's peak moment, one step at a time: enter a name, pick a fictional brand, tap the LED screen on real festival stage footage where the ad should appear, then bid live with a fake budget while a countdown runs to the drop. Dark festival style with neon green buttons, like a live auction app.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+body{min-height:100vh;padding-bottom:env(safe-area-inset-bottom)}
+.wrap{max-width:520px;margin:0 auto;padding:12px 16px 40px}
+.nav{max-width:520px}
+.nav .sp{flex:1}
+.step{display:none}
+.step.cur{display:block}
+.step.leave>*{opacity:0!important;transform:translateY(-12px)!important;transition:opacity .35s ease,transform .35s ease!important}
+.kick{font:700 12px Inter,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:var(--meta);margin-top:28px}
+h1.d{font-size:clamp(52px,15vw,76px);margin:10px 0 10px}
+h2.d{font-size:clamp(40px,12vw,56px);margin:10px 0 8px}
+.sub{color:var(--body);margin:0 0 22px}
+input[type=text],input[type=number]{width:100%;min-height:54px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:500 17px Inter,sans-serif;padding:0 16px}
+.brands{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.br{min-height:76px;border-radius:14px;border:2px solid transparent;cursor:pointer;font-family:Anton,Impact,sans-serif;font-size:22px;text-transform:uppercase;display:flex;align-items:flex-end;padding:10px 12px;text-align:left;line-height:1;transition:transform .2s,box-shadow .3s}
+.br[aria-pressed=true]{border-color:#fff;box-shadow:0 0 0 3px var(--g);transform:scale(1.02)}
+.full{width:100%;margin-top:22px}
+.stagewrap{border-radius:14px;overflow:hidden;border:1px solid var(--line);margin:0 -4px}
+.pickinfo{min-height:120px;margin-top:16px}
+.pickinfo>*{opacity:0;transform:translateY(12px);transition:opacity .7s cubic-bezier(.2,.7,.2,1),transform .7s cubic-bezier(.2,.7,.2,1)}
+.pickinfo.on>*{opacity:1;transform:none}
+.pickinfo.on>*:nth-child(2){transition-delay:.08s}.pickinfo.on>*:nth-child(3){transition-delay:.16s}
+.pickinfo .d{font-size:40px}
+.pickinfo p{margin:6px 0 0;color:var(--body)}
+.hintline{color:var(--meta);font-size:14px;margin:10px 0 0;text-align:center}
+/* live */
+.bud{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:18px 0 12px}
+.bud .d{font-size:36px}
+.mine{display:flex;align-items:center;gap:10px;font-weight:700}
+.mine i{width:14px;height:14px;border-radius:4px;display:inline-block}
+.round{padding:18px;margin-top:14px}
+.round h3.d{font-size:clamp(36px,11vw,48px);margin:6px 0 0}
+.topb{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-top:14px}
+.topb .d{font-size:44px}
+.lab{font:700 12px Inter,sans-serif;text-transform:uppercase;letter-spacing:.05em;color:var(--meta)}
+.status{margin-top:12px;padding:14px 16px;border-radius:12px;background:var(--sec);font-weight:600;transition:background .4s,color .4s}
+.status.win{background:rgba(43,255,28,.12);color:var(--g)}
+.status.out{background:rgba(255,59,59,.12);color:var(--red)}
+.bids{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+.bids .btn{padding:0 8px;min-height:60px;flex-direction:column;gap:2px}
+.bids .btn small{font-weight:600;font-size:11px;opacity:.75}
+.custom{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;margin-top:10px}
+.msg{min-height:22px;margin-top:10px;color:var(--body);font-size:14px}
+.won{position:fixed;inset:0;z-index:30;background:var(--g);color:#0d0d0d;display:flex;flex-direction:column;justify-content:center;padding:28px;gap:14px;clip-path:inset(100% 0 0 0);transition:clip-path 1.25s cubic-bezier(.76,0,.24,1)}
+.won.open{clip-path:inset(0 0 0 0)}
+.won .d{font-size:clamp(64px,20vw,96px)}
+.won p{font-weight:600;font-size:18px;margin:0}
+.won .btn{background:#0d0d0d;color:#fff;border-color:#0d0d0d;align-self:flex-start}
+.note{color:var(--meta);font-size:13px;margin-top:20px}
+.cd.hide{display:none}
+</style>
+</head>
+<body>
+<nav class="nav">
+  <div class="logo">HYPE<span>DROP</span></div>
+  <div class="sp"></div>
+  <span class="chip" id="net"><i class="dot"></i><b id="netTxt">Connecting</b></span>
+</nav>
+
+<div class="wrap">
+  <!-- step 1 -->
+  <section class="step in-seq" id="s1">
+    <div class="kick">Step 1 of 3</div>
+    <h1 class="d">Bid for the <span class="g">drop</span></h1>
+    <p class="sub">You're a brand at tonight's show. When the hype peaks, the top bid lights up the LED screens. Fake money, real adrenaline.</p>
+    <input type="text" id="name" maxlength="20" placeholder="Your name" autocomplete="off" aria-label="Your name">
+    <button class="btn p full" id="n1" disabled>Next</button>
+  </section>
+
+  <!-- step 2 -->
+  <section class="step in-seq" id="s2">
+    <div class="kick">Step 2 of 3</div>
+    <h2 class="d">Pick your <span class="g">brand</span></h2>
+    <p class="sub">Each one comes with its stage visual ready.</p>
+    <div class="brands" id="brands"></div>
+    <button class="btn p full" id="n2" disabled>Next</button>
+  </section>
+
+  <!-- step 3 -->
+  <section class="step in-seq" id="s3">
+    <div class="kick">Step 3 of 3</div>
+    <h2 class="d">Pick your <span class="g">screen</span></h2>
+    <div class="stagewrap"><div id="pickStage"></div></div>
+    <div class="slotpills" id="pickPills"></div>
+    <p class="hintline" id="tapHint">Tap a screen on the stage, or pick below</p>
+    <div class="pickinfo" id="pickInfo"><div class="d" id="piName"></div><p id="piLine"></p><p id="piFloor" style="color:var(--g);font-weight:700"></p></div>
+    <button class="btn p full" id="n3" disabled>Join the auction</button>
+  </section>
+
+  <!-- live -->
+  <section class="step in-seq" id="live">
+    <div class="bud">
+      <div class="mine" id="mine"></div>
+      <div style="text-align:right"><div class="lab">Your budget</div><div class="d" id="budget">0 €</div></div>
+    </div>
+    <div class="stagewrap"><div id="liveStage"></div></div>
+    <div class="slotpills" id="livePills"></div>
+    <div class="card round">
+      <div class="eyebrow"><span id="rArtist">Main stage</span><i class="tri"></i><span id="rSlot">Main screen</span></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+        <h3 class="d" id="rTitle">Stand <span class="g">by</span></h3>
+        <span class="cd hide" id="timer">20<small>s</small></span>
+      </div>
+      <div class="topb"><span class="lab">Top bid on this screen</span><span class="d" id="top">—</span></div>
+      <div class="lab" id="topWho" style="text-align:right"></div>
+      <div class="status" id="status">The auction opens when the build-up starts.</div>
+      <div class="bids" id="bids"></div>
+      <div class="custom">
+        <input type="number" id="custom" inputmode="numeric" min="0" step="10" placeholder="Your own amount €" aria-label="Your own amount in euros">
+        <button class="btn p" id="customBtn">Bid</button>
+      </div>
+      <div class="msg" id="msg" role="status"></div>
+    </div>
+    <p class="note">Winner pays the second-highest bid + 10 €. Each brand wins at most 2 moments per artist. Ads on the screens are simulated over real stage footage.</p>
+  </section>
+</div>
+
+<div class="won" id="won">
+  <div class="lab" style="color:#0d0d0d">Sponsored moment</div>
+  <h2 class="d">You won the <br>drop</h2>
+  <p id="wonTxt"></p>
+  <button class="btn" id="wonBtn">Back to the auction</button>
+</div>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="common.js"></script>
+<script src="stage.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const BRANDS = window.HD_BRANDS;
+const KEY = 'hypedrop-bidder-v2';
+let me = null;
+try { me = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(me)); } catch (e) {} };
+let state = null, endsAt = 0, pending = false, lastTop = null;
+const draft = { name: '', brand: null, slot: null };
+
+/* ---------- one step at a time ---------- */
+let cur = null;
+function show(id) {
+  const next = $(id);
+  const enter = () => {
+    if (cur) cur.classList.remove('cur', 'leave', 'go');
+    next.classList.add('cur'); cur = next;
+    scrollTo({ top: 0, behavior: 'smooth' });
+    requestAnimationFrame(() => requestAnimationFrame(() => next.classList.add('go')));
+  };
+  if (cur) { cur.classList.add('leave'); setTimeout(enter, 350); } else enter();
+}
+
+/* step 1 */
+$('name').addEventListener('input', () => { $('n1').disabled = !$('name').value.trim(); });
+$('name').addEventListener('keydown', e => { if (e.key === 'Enter' && $('name').value.trim()) $('n1').click(); });
+$('n1').addEventListener('click', () => { draft.name = $('name').value.trim().slice(0, 20); show('s2'); });
+
+/* step 2 */
+$('brands').innerHTML = BRANDS.map(b => '<button class="br" type="button" aria-pressed="false" data-id="' + b.id + '" style="background:linear-gradient(135deg,' + b.c1 + ',' + b.c2 + ');color:' + b.ink + '">' + HD.esc(b.name) + '</button>').join('');
+$('brands').addEventListener('click', e => {
+  const b = e.target.closest('.br'); if (!b) return;
+  draft.brand = b.dataset.id;
+  document.querySelectorAll('.br').forEach(x => x.setAttribute('aria-pressed', x === b));
+  $('n2').disabled = false;
+});
+$('n2').addEventListener('click', () => { show('s3'); });
+
+/* step 3: tap a screen, see your ad on it */
+const pills = (id, fn) => { $(id).innerHTML = HD_SLOTS.map(s => '<button type="button" aria-pressed="false" data-s="' + s.id + '">' + s.name + '</button>').join(''); $(id).addEventListener('click', e => { const b = e.target.closest('button'); if (b) fn(b.dataset.s); }); };
+const press = (id, slot) => $(id).querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.s === slot));
+const pickFn = slot => {
+  draft.slot = slot;
+  const sl = HD.slot(slot);
+  pickStage.select(slot); pickStage.clearAds(); pickStage.ad(slot, draft.brand);
+  const info = $('pickInfo'); info.classList.remove('on');
+  setTimeout(() => {
+    $('piName').textContent = sl.name;
+    $('piLine').textContent = sl.line;
+    $('piFloor').textContent = sl.mult === 1 ? 'Standard floor price' : 'Floor price × ' + sl.mult;
+    info.classList.add('on');
+  }, 120);
+  $('tapHint').textContent = 'Your ad, exactly here';
+  press('pickPills', slot);
+  $('n3').disabled = false;
+};
+const pickStage = HD.stageVideo($('pickStage'), { interactive: true, onPick: pickFn });
+pills('pickPills', pickFn);
+$('n3').addEventListener('click', () => {
+  me = { id: HD.uid(), name: draft.name, brand: draft.brand, slot: draft.slot, budget: 100 + Math.floor(Math.random() * 39) * 50 };
+  save(); enterLive();
+});
+
+/* live */
+const liveFn = slot => {
+  if (!me) return;
+  me.slot = slot; save(); lastTop = null;
+  liveStage.select(slot); press('livePills', slot);
+  $('msg').textContent = 'Switched to ' + HD.slot(slot).name.toLowerCase() + '.';
+  render();
+};
+const liveStage = HD.stageVideo($('liveStage'), { interactive: true, onPick: liveFn });
+pills('livePills', liveFn);
+function enterLive() {
+  const b = HD.brand(me.brand);
+  $('mine').innerHTML = '';
+  const sw = document.createElement('i'); sw.style.background = 'linear-gradient(135deg,' + b.c1 + ',' + b.c2 + ')';
+  $('mine').append(sw, document.createTextNode(b.name + ' · ' + me.name));
+  $('budget').textContent = HD.eur(me.budget);
+  if (!HD_SLOTS.some(s => s.id === me.slot)) me.slot = 'main';
+  liveStage.select(me.slot); press('livePills', me.slot);
+  show('live');
+  hello(); render();
+}
+
+/* ---------- network ---------- */
+const net = HD.connect({
+  status(s) {
+    $('net').classList.toggle('on', s === 'online');
+    $('netTxt').textContent = s === 'online' ? 'Live' : s === 'offline' ? 'Not connected' : 'Reconnecting';
+    if (s === 'online') hello();
+    if (s === 'offline') $('msg').textContent = 'Live bidding is not connected. Watch the big screen.';
+  },
+  state(p) { state = p; if (p.round) endsAt = Date.now() + p.round.remainMs; render(); },
+  reject(p) { if (me && p.bidderId === me.id) { pending = false; $('msg').textContent = p.reason || 'Bid rejected'; render(); } },
+  winner(p) {
+    if (!me) return;
+    liveStage.ad(p.slot, p.brand);
+    if (p.bidderId === me.id) {
+      me.budget = Math.max(0, me.budget - p.price); save();
+      $('budget').textContent = HD.eur(me.budget);
+      $('wonTxt').textContent = HD.brand(p.brand).name + ' is on the ' + HD.slot(p.slot).name.toLowerCase() + ' right now. You bid ' + HD.eur(p.bid) + ' and pay ' + HD.eur(p.price) + ' (second price + 10 €). 20% goes to the artist.';
+      $('won').classList.add('open');
+      try { navigator.vibrate && navigator.vibrate([120, 60, 240]); } catch (e) {}
+    }
+  },
+  closed(p) { if (me && p.none) $('msg').textContent = 'No bids above the floor. This drop stays sponsor-free.'; }
+});
+function hello() { if (me) net.send('hello', { bidderId: me.id, name: me.name, brand: me.brand }); }
+setInterval(hello, 10000);
+$('wonBtn').addEventListener('click', () => $('won').classList.remove('open'));
+
+/* ---------- bidding ---------- */
+function bid(amount) {
+  if (!me || !state || state.phase !== 'build' || !state.round) return;
+  amount = Math.floor(amount);
+  if (!(amount > 0)) { $('msg').textContent = 'Enter an amount.'; return; }
+  if (amount > me.budget) { $('msg').textContent = 'That is more than your budget.'; return; }
+  pending = true; $('msg').textContent = 'Bid of ' + HD.eur(amount) + ' sent…';
+  net.send('bid', { roundId: state.round.id, bidderId: me.id, name: me.name, brand: me.brand, slot: me.slot, amount });
+  setTimeout(() => { pending = false; render(); }, 1200);
+  render();
+}
+$('bids').addEventListener('click', e => { const b = e.target.closest('button'); if (b && !b.disabled) bid(+b.dataset.a); });
+$('customBtn').addEventListener('click', () => { bid(+$('custom').value); $('custom').value = ''; });
+
+let shownPhase = '';
+function render() {
+  if (!me) return;
+  const sl = HD.slot(me.slot);
+  $('rSlot').textContent = sl.name;
+  if (!state) { tick(); return; }
+  const r = state.round, open = state.phase === 'build' && r;
+  const info = r && r.slots ? r.slots[sl.id] : null;
+  if (state.phase !== shownPhase) {
+    if (state.phase === 'build') liveStage.clearAds();
+    if (state.phase !== 'build') $('msg').textContent = '';
+    shownPhase = state.phase;
+  }
+  if (r && r.slots) liveStage.artist(r.artist);
+  if (r && r.slots) HD_SLOTS.forEach(s => { const t = r.slots[s.id].top; liveStage.label(s.id, open && t ? HD.eur(t.amount) : null); });
+  $('rArtist').textContent = r ? r.artist : 'Main stage';
+  $('timer').classList.toggle('hide', !open);
+  const capped = open && r.capped && r.capped.includes(me.brand);
+  if (state.phase === 'final') $('rTitle').innerHTML = 'Show <span class="g">over</span>';
+  else if (open) $('rTitle').innerHTML = 'Auction <span class="g">open</span>';
+  else if (state.phase === 'drop') $('rTitle').innerHTML = '<span class="g">Drop!</span>';
+  else $('rTitle').innerHTML = 'Stand <span class="g">by</span>';
+  const top = info && info.top;
+  $('top').textContent = top ? HD.eur(top.amount) : (info ? 'Floor ' + HD.eur(info.floor) : '—');
+  $('topWho').textContent = top ? HD.brand(top.brand).name + ' · ' + top.name : '';
+  const st = $('status'); st.className = 'status';
+  if (!open) st.textContent = state.phase === 'drop' ? 'The drop is on. Watch the screens.' : state.phase === 'final' ? 'Thanks for bidding. Check the leaderboard on the big screen.' : 'The auction opens when the build-up starts.';
+  else if (capped) st.textContent = 'Your brand already won 2 moments for this artist.';
+  else if (top && top.bidderId === me.id) { st.textContent = "You're the top bidder on this screen. Hold on."; st.classList.add('win'); }
+  else if (top && lastTop && lastTop.bidderId === me.id) { st.textContent = 'Outbid! Bid again before the drop.'; st.classList.add('out'); try { navigator.vibrate && navigator.vibrate(80); } catch (e) {} }
+  else if (top) st.textContent = HD.brand(top.brand).name + ' is leading this screen. Beat it.';
+  else st.textContent = 'No bids on this screen yet. First one sets the pace.';
+  lastTop = top || null;
+  const base = top ? top.amount : (info ? info.floor - 50 : 0);
+  $('bids').innerHTML = [50, 100, 250].map(inc => {
+    const a = Math.max(info ? info.floor : 0, base + inc);
+    const dis = !open || capped || pending || a > me.budget || (top && top.bidderId === me.id);
+    return '<button class="btn' + (inc === 50 ? ' p' : '') + '" data-a="' + a + '"' + (dis ? ' disabled' : '') + '>' + HD.eur(a) + '<small>+' + inc + '</small></button>';
+  }).join('');
+  $('customBtn').disabled = !open || capped || pending;
+  tick();
+}
+function tick() { if (state && state.phase === 'build') $('timer').innerHTML = Math.max(0, Math.ceil((endsAt - Date.now()) / 1000)) + '<small>s</small>'; }
+setInterval(tick, 250);
+
+if (me && me.id && me.slot) enterLive(); else show('s1');
+}
+</script>
+</body>
+</html>
