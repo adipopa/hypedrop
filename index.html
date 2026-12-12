@@ -8,6 +8,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
+<meta name="description" content="HypeDrop sells the seconds a crowd never forgets: live, small brand moments on festival LED screens, timed to the drop.">
+<meta property="og:title" content="HypeDrop">
+<meta property="og:description" content="We sell the seconds a crowd never forgets.">
+<meta name="theme-color" content="#050506">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23050506'/%3E%3Cpath d='M8 10h16l-8 13z' fill='%232BFF1C'/%3E%3C/svg%3E">
+<link rel="preload" href="brands/beachplease.png" as="image">
 <style>
 html,body{background:#050506;transition:background .8s cubic-bezier(.76,0,.24,1),color .8s}
 body.inv{background:#f4f4f2;color:#0d0d0d}
@@ -30,8 +36,8 @@ main{position:relative;z-index:1}
 .txt p{color:var(--body);font-size:17px;margin:0}
 body.inv .txt p,body.inv .num{color:#4a4a4f}
 body.inv .g{color:#0d0d0d;background:var(--g);padding:0 .08em}
-.hero{min-height:165vh;align-items:start}
-.herotxt{position:sticky;top:22vh;max-width:560px}
+.hero{min-height:165vh;align-items:start;padding-top:200px}
+.herotxt{position:sticky;top:24vh;max-width:560px}
 .herotxt .ctas{justify-content:flex-start}
 .hero h1{font-size:clamp(76px,11vw,168px);margin:18px 0 10px}
 .hero p{color:var(--body);font-size:clamp(17px,2vw,21px);margin:0 0 28px}
@@ -68,6 +74,22 @@ body.inv .g{color:#0d0d0d;background:var(--g);padding:0 .08em}
 .si span{color:var(--body);font-size:15px}
 .chipbtn{font:700 12px Inter,sans-serif;text-transform:uppercase;letter-spacing:.04em;border-radius:999px;padding:10px 14px;min-height:40px;border:1px solid rgba(239,68,68,.6);background:rgba(239,68,68,.1);color:#ff8a8a;cursor:pointer;transition:all .3s}
 .chipbtn.off{border-color:rgba(255,255,255,.18);background:var(--card2);color:var(--body)}
+.tree{position:absolute;top:18px;left:50%;transform:translateX(-50%);z-index:30;width:min(560px,94vw);display:flex;flex-direction:column;align-items:center}
+.tname{font-family:Anton,Impact,sans-serif;font-size:clamp(40px,6vw,58px);line-height:1;letter-spacing:.01em;color:#f2f2f2;text-decoration:none;padding:6px 14px;border-radius:12px;transition:transform .5s cubic-bezier(.2,.7,.2,1),text-shadow .5s}
+.tname span{color:var(--g)}
+.tree:hover .tname,.tree.open .tname,.tname:focus-visible{transform:scale(1.06);text-shadow:0 0 14px rgba(43,255,28,.8),0 0 36px rgba(43,255,28,.45),0 0 70px rgba(43,255,28,.2)}
+.branches{width:76%;height:34px;overflow:visible}
+.branches path{fill:none;stroke:rgba(43,255,28,.32);stroke-width:1.5;vector-effect:non-scaling-stroke;stroke-dasharray:4 4;transition:stroke .4s}
+.tree:hover .branches path,.tree.open .branches path{stroke:rgba(43,255,28,.9);animation:flow 1s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-16}}
+.tbtns{display:flex;justify-content:space-between;width:100%;gap:6px;margin-top:2px}
+.tbtns a{font:700 clamp(12px,1.5vw,15px)/1 Inter,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.05em;color:#d8d8dc;text-decoration:none;padding:11px 18px;border-radius:999px;background:rgba(18,18,20,.8);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);opacity:.75;transform:scale(.9);transition:transform .5s cubic-bezier(.2,.7,.2,1),opacity .4s,background .3s,color .3s,box-shadow .3s}
+.tbtns a.live{background:var(--g);color:#0d0d0d;border-color:var(--g)}
+.tree:hover .tbtns a,.tree.open .tbtns a,.tbtns a:focus-visible{opacity:1;transform:scale(1.14)}
+.tree:hover .tbtns a:nth-child(2),.tree.open .tbtns a:nth-child(2){transition-delay:.06s}
+.tree:hover .tbtns a:nth-child(3),.tree.open .tbtns a:nth-child(3){transition-delay:.12s}
+.tbtns a:hover{background:#232326;color:#fff;box-shadow:0 0 18px rgba(43,255,28,.35)}
+.tbtns a.live:hover{background:var(--g2);color:#0d0d0d;box-shadow:0 0 24px rgba(43,255,28,.6)}
 .foot{position:relative;z-index:1;color:var(--meta);font-size:13px;text-align:center;padding:0 16px 40px}
 @media (prefers-reduced-motion:reduce){.reveal>*{opacity:1;transform:none}}
 </style>
@@ -75,13 +97,11 @@ body.inv .g{color:#0d0d0d;background:var(--g);padding:0 .08em}
 <body>
 <canvas id="fx" aria-hidden="true"></canvas>
 
-<nav class="nav">
-  <div class="logo">HYPE<span>DROP</span></div>
-  <div class="sp"></div>
-  <a class="lk" href="#hype">Hype score</a>
-  <a class="lk" href="#screens">Screens</a>
-    <a class="btn p" href="screen.html">Live demo</a>
-</nav>
+<header class="tree" id="tree">
+  <a class="tname" href="#top" aria-label="HypeDrop, back to top">HYPE<span>DROP</span></a>
+  <svg class="branches" viewBox="0 0 300 34" preserveAspectRatio="none" aria-hidden="true"><path d="M150 0 C150 18 50 14 50 34"/><path d="M150 0 V34"/><path d="M150 0 C150 18 250 14 250 34"/></svg>
+  <nav class="tbtns" aria-label="Sections"><a href="#hype">Hype score</a><a href="#screens">Screens</a><a class="live" href="screen.html">Live demo</a></nav>
+</header>
 
 <main>
   <section class="s hero sec" id="top" data-shape="0">
@@ -311,7 +331,7 @@ function eqAt(t, out) {
 }
 const SH = [Array.from({ length: N }, () => [0, 0, 0]), Array.from({ length: N }, () => [0, 0, 0]), stageShape(), Array.from({ length: N }, () => [0, 0, 0])];
 // per shape: horizontal offset (fraction of half-width), scale, spin, tilt
-const CONF = [{ ox: .5, sc: .85, spin: 0, tilt: .06 }, { ox: -.5, sc: .95, spin: 0, tilt: .15 }, { ox: .44, sc: 1.12, spin: 0, tilt: .1 }, { ox: -.5, sc: .92, spin: 0, tilt: .62, sw: .14 }];
+const CONF = [{ ox: .5, sc: .82, spin: 0, tilt: .06, dy: .09 }, { ox: -.5, sc: .95, spin: 0, tilt: .15 }, { ox: .44, sc: 1.12, spin: 0, tilt: .1 }, { ox: -.5, sc: .92, spin: 0, tilt: .62, sw: .14 }];
 const NARROW = () => innerWidth < 800;
 
 /* ---------- scroll position → shape a, shape b, mix ---------- */
@@ -337,7 +357,8 @@ function invCheck() { if (!inv) return; const r = inv.getBoundingClientRect(); d
 const P = Array.from({ length: N }, () => [0, 0, 0]);
 const LOGOS = ['globalrecords', 'cocacola', 'beachplease', 'emag', 'nibiru', 'oppo', 'selly', 'takis', 'vidra', 'mastercard', 'orange'].map(n => { const im = new Image(); im.src = 'brands/' + n + '.png'; return im; });
 let W = 0, H = 0, dpr = 1, first = true;
-function size() { dpr = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; }
+let LAST = 0, FT = 16, STEP = 1, slowN = 0, fastN = 0;
+function size() { dpr = STEP > 1 ? 1 : Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; }
 size(); addEventListener('resize', size);
 const wrapA = a => Math.atan2(Math.sin(a), Math.cos(a));
 /* ---------- the small brand moment, drawn as LED dots in the artist's colour ---------- */
@@ -377,7 +398,13 @@ function drawAds(t, vis, proj) {
     }
   });
 }
+function quality(ms) {
+  const dt = LAST ? Math.min(100, ms - LAST) : 16; LAST = ms; FT += (dt - FT) * .05;
+  if (FT > 24) { if (++slowN > 45 && STEP < 3) { STEP++; slowN = 0; if (STEP > 1 && dpr > 1) { dpr = 1; cv.width = W; cv.height = H; } } } else slowN = 0;
+  if (FT < 13) { if (++fastN > 240 && STEP > 1) { STEP--; fastN = 0; } } else fastN = 0;
+}
 function frame(ms) {
+  quality(ms);
   const t = reduce ? 0 : ms / 1000;
   const [ia, ib, m0] = where(), m = ease(m0);
   if (ia === 1 || ib === 1) eqAt(t, SH[1]);
@@ -386,7 +413,7 @@ function frame(ms) {
   const A = SH[ia], B = SH[ib], ca = CONF[ia], cb = CONF[ib];
   const lerp = (p, q) => p + (q - p) * m;
   const nar = NARROW();
-  const ox = nar ? 0 : lerp(ca.ox, cb.ox) * W * .5, oy = nar ? -H * .2 : 0;
+  const ox = nar ? 0 : lerp(ca.ox, cb.ox) * W * .5, oy = (nar ? -H * .2 : 0) + lerp(ca.dy || 0, cb.dy || 0) * H;
   const sc = lerp(ca.sc, cb.sc) * Math.min(W * (nar ? .42 : .26), H * .36);
   const sway = Math.sin(t * .4) * .35, spin = wrapA(t * .35);
   const ry = lerp(ca.spin ? spin : sway * (ca.sw ?? 1), cb.spin ? spin : sway * (cb.sw ?? 1)), rx = lerp(ca.tilt, cb.tilt);
@@ -436,13 +463,13 @@ function frame(ms) {
     }
     if (vis3 > .3 && (i >= dynStart || (i >= AUC.txtAt && i < AUC.txtEnd))) { ctx.fillStyle = i >= dynStart ? '#d6ffd0' : '#7dff70'; al = i >= dynStart ? 1 : .95; } else ctx.fillStyle = dark ? '#0d0d0d' : '#2BFF1C';
     ctx.globalAlpha = al;
-    ctx.fillRect(sx, sy, s, s);
+    if (i % STEP === 0) ctx.fillRect(sx, sy, s * (STEP > 1 ? 1.2 : 1), s * (STEP > 1 ? 1.2 : 1));
   }
   orbit.filter(o => o.q[2] > 0).forEach(drawLogo);
   if (vis2 > .02) drawAds(t, vis2, proj);
   if (vis3 > .05 && FLOOR_TXT.length) {
     ctx.fillStyle = '#7dff70'; ctx.globalAlpha = vis3 * .95;
-    for (const q of FLOOR_TXT) { const pr = proj(-.45 + q[0] * .9, -.45, -.12 + q[1] * 1.05); const ds = 1.5 * pr[3] * (sc / 300); ctx.fillRect(pr[0] - ds / 2, pr[1] - ds / 2, ds, ds); }
+    for (let qi = 0; qi < FLOOR_TXT.length; qi += STEP) { const q = FLOOR_TXT[qi]; const pr = proj(-.45 + q[0] * .9, -.45, -.12 + q[1] * 1.05); const ds = 1.5 * pr[3] * (sc / 300); ctx.fillRect(pr[0] - ds / 2, pr[1] - ds / 2, ds, ds); }
   }
   if (vis3 > .05) { // bid amounts on the raised hands, facing us, sized by distance
     ctx.fillStyle = '#eaffe6';
@@ -465,6 +492,13 @@ function frame(ms) {
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
+
+/* ---------- top tree: tap the name on touch screens ---------- */
+{
+  const tr = document.getElementById('tree');
+  tr.querySelector('.tname').addEventListener('click', e => { if (matchMedia('(hover: none)').matches && !tr.classList.contains('open')) { e.preventDefault(); tr.classList.add('open'); } });
+  document.addEventListener('click', e => { if (!tr.contains(e.target)) tr.classList.remove('open'); });
+}
 
 /* ---------- reveals + marquee ---------- */
 const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) e.target.classList.add('in'); }), { threshold: .25 });
