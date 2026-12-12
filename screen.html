@@ -8,18 +8,19 @@
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 <style>
-html,body{height:100%;overflow:hidden;background:#000}
+html,body{height:100%;overflow:hidden;background:#050506}
 body{font-size:clamp(14px,1.6vh,22px)}
 [hidden]{display:none!important}
 .d .cur{font-size:.46em;margin-left:.08em;vertical-align:.62em}
 .d .n{font-variant-numeric:tabular-nums}
 
-/* stage footage fills the screen like background-size:cover */
-.bg{position:fixed;inset:0;overflow:hidden;z-index:0}
-.bg .fit{position:absolute;left:50%;top:50%;width:max(100vw,177.78vh);height:max(56.25vw,100vh);transform:translate(-50%,-50%)}
-.bg .fit>div,.bg .hd-vstage{width:100%;height:100%}
-.shade{position:fixed;inset:0;z-index:1;background:rgba(0,0,0,.72);transition:background 1.2s}
-body[data-view=sold] .shade,body[data-view=unsold] .shade{background:linear-gradient(180deg,rgba(0,0,0,0) 35%,rgba(0,0,0,.88) 78%)}
+/* dotted live stage, drawn by js/screen-stage.js: the same look as the landing page */
+#stage{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:.38;transition:opacity 1.2s cubic-bezier(.76,0,.24,1)}
+body[data-view=live] #stage{opacity:.18}
+body[data-view=sold] #stage{opacity:1}
+body[data-view=unsold] #stage{opacity:.6}
+.shade{position:fixed;inset:0;z-index:1;background:transparent;transition:background 1.2s}
+body[data-view=sold] .shade,body[data-view=unsold] .shade{background:linear-gradient(180deg,rgba(5,5,6,0) 45%,rgba(5,5,6,.9) 80%)}
 
 /* corner chips */
 .chips{position:fixed;top:2.2vh;right:2.2vw;z-index:10;display:flex;gap:10px}
@@ -43,8 +44,10 @@ body[data-view=sold] .shade,body[data-view=unsold] .shade{background:linear-grad
 .qrtile{background:#fff;padding:2.4vh;border-radius:2.4vh;box-shadow:0 0 0 .6vh var(--g),0 0 8vh rgba(43,255,28,.35)}
 .qrtile .qr{width:58vh;height:58vh}
 .qr img,.qr canvas{display:block;width:100%!important;height:100%!important}
-.presenter-hint{position:fixed;left:4vw;bottom:3vh;z-index:10;font:600 1.8vh Inter,sans-serif;color:var(--meta)}
+.presenter-hint{position:fixed;left:4vw;bottom:3vh;z-index:10;display:flex;align-items:center;gap:1.4vw;font:600 1.8vh Inter,sans-serif;color:var(--meta)}
 .presenter-hint kbd{font:700 1.6vh Inter,sans-serif;padding:.3vh .9vh;border-radius:.6vh;border:1px solid rgba(255,255,255,.25);color:var(--ink)}
+.reset-btn{font:700 1.7vh Inter,sans-serif;padding:.9vh 1.8vh;border-radius:999px;border:1px solid rgba(255,255,255,.3);background:rgba(20,20,22,.85);color:var(--ink);cursor:pointer}
+.reset-btn:hover{border-color:var(--red);color:#fff;background:var(--red)}
 
 /* ---- live ---- */
 .live{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);gap:3vw}
@@ -101,7 +104,7 @@ body[data-view=sold] .shade,body[data-view=unsold] .shade{background:linear-grad
 </style>
 </head>
 <body data-view="">
-<div class="bg"><div class="fit" id="stage"></div></div>
+<canvas id="stage" aria-hidden="true"></canvas>
 <div class="shade"></div>
 
 <div class="brandmark">HYPE<span>DROP</span></div>
@@ -148,14 +151,14 @@ body[data-view=sold] .shade,body[data-view=unsold] .shade{background:linear-grad
   <p>Nobody bid, so this moment stays unsold.</p>
 </section>
 
-<div class="presenter-hint" id="hint" hidden></div>
+<div class="presenter-hint" id="hint" hidden><span id="hintTxt"></span><button class="reset-btn" id="resetBtn" type="button">Reset round</button></div>
 <div class="toast" id="toast" hidden role="alert"></div>
 
 <script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="common.js"></script>
-<script src="stage.js"></script>
+<script src="js/screen-stage.js"></script>
 <script type="module" src="js/screen.js"></script>
 </body>
 </html>

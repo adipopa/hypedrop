@@ -1,20 +1,18 @@
-// Projector page: lobby with QR → live leaderboard → sold/unsold takeover over the stage footage.
-// Presenter controls only with ?key=…: Space opens bidding, Shift+R resets.
+// Projector page: lobby with QR → live leaderboard → sold/unsold takeover over the dotted stage (js/screen-stage.js).
+// Presenter controls with ?key=…: Space opens bidding, Shift+R or the Reset button resets.
+// Without a key in the URL, Shift+R asks for the key, and a key that works turns presenter mode on.
 import { pickBackend } from './backend.js';
 import { errorCopy, esc, eur, money, leaderboard, ticker, timeLeftMs, clock, winnerRow } from './core.js';
 
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 const live = pickBackend();
-const key = params.get('key');
-const presenter = !!key;
+let key = params.get('key');
 const cfg = window.HD_CONFIG || {};
 
 let state = null, offset = 0, shown = '', lastClose = 0, lastEnds = null, lastTopId = null, seq = 0;
 
-/* ---------- stage footage + QR ---------- */
-const stage = HD.stageVideo($('stage'), {});
-
+/* ---------- QR ---------- */
 function phoneUrl() {
   if (cfg.PUBLIC_URL) return cfg.PUBLIC_URL.replace(/\/$/, '') + '/bid';
   // Local static servers have no clean URLs, so keep the .html there.
@@ -61,8 +59,6 @@ function show(view) {
   document.querySelectorAll('section[data-view]').forEach(el => { el.hidden = el.dataset.view !== view; });
   document.body.dataset.view = view;
   shown = view;
-  if (view === 'sold') { stage.ad('main', 'hypedrop'); stage.ad('outer', 'hypedrop'); }
-  else stage.clearAds();
   if (view === 'live') { $('rows').innerHTML = ''; lastTopId = null; }
   hint();
 }
@@ -85,6 +81,7 @@ function render() {
     const w = winnerRow(state);
     $('winName').textContent = w ? w.nickname : '';
     $('winAmt').innerHTML = w ? money(w.amount) : '';
+    document.body.dataset.winner = w ? w.nickname : '';   // the stage lights the name up in its corner slots
   }
   tick();
 }
@@ -148,13 +145,32 @@ setInterval(tick, 250);
 
 /* ---------- presenter ---------- */
 function hint() {
+  $('presenter').hidden = !key;
   const h = $('hint');
-  if (!presenter) { h.hidden = true; return; }
+  if (!key) { h.hidden = true; return; }
   h.hidden = false;
-  h.innerHTML = shown === 'lobby' ? '<kbd>Space</kbd> opens bidding &nbsp; <kbd>Shift</kbd>+<kbd>R</kbd> resets'
+  $('hintTxt').innerHTML = shown === 'lobby' ? '<kbd>Space</kbd> opens bidding &nbsp; <kbd>Shift</kbd>+<kbd>R</kbd> resets'
     : '<kbd>Shift</kbd>+<kbd>R</kbd> resets for the next round';
 }
-$('presenter').hidden = !presenter;
+hint();
+
+// Resets with the URL key, or asks for one. A key that works is kept for this page.
+async function resetRound() {
+  const k = key || (prompt('Presenter key') || '').trim();
+  if (!k) return;
+  if (!confirm('Reset the auction and remove everyone?')) return;
+  await live.reset(k);
+  if (!key) {
+    key = k;
+    params.set('key', k);
+    history.replaceState(null, '', location.pathname + '?' + params);
+    hint();
+  }
+}
+$('resetBtn').addEventListener('click', async e => {
+  e.currentTarget.blur();   // so Space in the lobby opens bidding instead of clicking Reset again
+  try { await resetRound(); refresh(); } catch (err) { toast(errorCopy(err)); }
+});
 
 let toastT = null;
 function toast(msg) {
@@ -163,14 +179,16 @@ function toast(msg) {
 }
 
 document.addEventListener('keydown', async e => {
-  if (!presenter || e.repeat) return;
+  if (e.repeat) return;
   try {
-    if (e.code === 'Space' && shown === 'lobby') {
+    if (e.code === 'KeyR' && e.shiftKey) {
+      e.preventDefault();
+      await resetRound();
+    } else if (!key) {
+      return;
+    } else if (e.code === 'Space' && shown === 'lobby') {
       e.preventDefault();
       await live.start(key);
-    } else if (e.code === 'KeyR' && e.shiftKey) {
-      e.preventDefault();
-      if (confirm('Reset the auction and remove everyone?')) await live.reset(key);
     } else if (e.code === 'KeyF') {
       document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => {});
     } else return;
