@@ -132,6 +132,7 @@ HD.stageVideo = function (host, opts) {
     s += '<g class="scr" data-k="' + k + '" data-slot="' + c.slot + '"' + (opts.interactive ? ' tabindex="0" role="button" aria-label="' + HD.slot(c.slot).name + '"' : '') + '>' +
       '<rect x="' + (c.x - 34) + '" y="' + (c.y - 34) + '" width="' + (c.w + 68) + '" height="' + (c.h + 68) + '" fill="transparent"/>' +
       '<g class="ad" opacity="0"><rect class="adbg" x="' + c.x + '" y="' + c.y + '" width="' + c.w + '" height="' + c.h + '"/>' +
+      '<image class="adimg" x="' + (c.x + c.w * .12) + '" y="' + (c.y + c.h * .12) + '" width="' + (c.w * .76) + '" height="' + (c.h * .76) + '" preserveAspectRatio="xMidYMid meet"/>' +
       '<text class="adtx" x="' + cx + '" y="' + (cy + c.h * .1) + '" text-anchor="middle" font-family="Anton,Impact,sans-serif" font-size="' + Math.round(c.h * .3) + '" textLength="' + Math.round(c.w * .84) + '" lengthAdjust="spacingAndGlyphs"></text></g>' +
       '<path class="sel" d="' + br + '" fill="none" stroke="#2BFF1C" stroke-width="3" stroke-linecap="round"/>' +
       '<g class="lab" opacity="0" transform="translate(' + cx + ' ' + (c.y - 30) + ')"><rect class="labbg" x="-50" y="-17" width="100" height="28" rx="14" fill="rgba(13,13,13,.85)" stroke="rgba(255,255,255,.18)"/>' +
@@ -160,8 +161,10 @@ HD.stageVideo = function (host, opts) {
         const a = g.querySelector('.ad');
         if (!brandId) { a.setAttribute('opacity', '0'); a.classList.remove('show'); return; }
         const b = HD.brand(brandId);
-        g.querySelector('.adbg').setAttribute('fill', 'url(#' + P + 'g-' + b.id + ')');
-        const t = g.querySelector('.adtx'); t.textContent = b.name; t.setAttribute('fill', b.ink);
+        g.querySelector('.adbg').setAttribute('fill', b.bg || ('url(#' + P + 'g-' + b.id + ')'));
+        const t = g.querySelector('.adtx'), im = g.querySelector('.adimg');
+        if (b.logo) { im.setAttribute('href', b.logo); t.textContent = ''; }
+        else { im.removeAttribute('href'); t.textContent = b.name; t.setAttribute('fill', b.ink); }
         a.setAttribute('opacity', '1'); a.classList.remove('show'); void a.getBoundingClientRect(); a.classList.add('show');
       });
     },

@@ -41,6 +41,10 @@ body.inv .g{color:#0d0d0d;background:var(--g);padding:0 .08em}
 .mq div{display:flex;gap:36px;width:max-content;animation:mq 34s linear infinite;align-items:center}
 .mq .d{font-size:clamp(36px,5vw,64px)}
 @keyframes mq{to{transform:translateX(-50%)}}
+.partners{position:relative;z-index:1;background:#050506;max-width:1100px;margin:0 auto;padding:40px 16px 56px;border-top:1px solid var(--line)}
+.plogos{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:clamp(24px,5vw,64px);margin-top:28px}
+.plogos img{height:clamp(30px,4vw,48px);width:auto;opacity:.85;transition:opacity .3s}
+.plogos img:hover{opacity:1}
 .foot{position:relative;z-index:1;color:var(--meta);font-size:13px;text-align:center;padding:0 16px 40px}
 @media (prefers-reduced-motion:reduce){.reveal>*{opacity:1;transform:none}}
 </style>
@@ -94,7 +98,17 @@ body.inv .g{color:#0d0d0d;background:var(--g);padding:0 .08em}
     </div>
   </section>
 </main>
-<p class="foot">Built in 24 hours at HACKSTAGE 2026, Bucharest. Demo with fictional brands and fake money.</p>
+<section class="partners reveal">
+  <div class="eyebrow" style="justify-content:center">Built at HACKSTAGE 2026<i class="tri"></i>Bucharest</div>
+  <div class="plogos">
+    <img src="brands/globalrecords.png" alt="Global Records Group">
+    <img src="brands/beachplease.png" alt="Beach, Please!">
+    <img src="brands/nibiru.png" alt="NIBIRU">
+    <img src="brands/selly.png" alt="Selly Media Network">
+    <img src="brands/vidra.png" alt="Vidra Productions">
+  </div>
+</section>
+<p class="foot">Built in 24 hours. Demo with fake money; partner logos shown for demonstration.</p>
 
 <script>
 {

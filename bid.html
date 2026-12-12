@@ -22,6 +22,7 @@ h2.d{font-size:clamp(40px,12vw,56px);margin:10px 0 8px}
 .sub{color:var(--body);margin:0 0 22px}
 input[type=text],input[type=number]{width:100%;min-height:54px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:500 17px Inter,sans-serif;padding:0 16px}
 .brands{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.br img{max-width:78%;max-height:44px;margin:auto;display:block}
 .br{min-height:76px;border-radius:14px;border:2px solid transparent;cursor:pointer;font-family:Anton,Impact,sans-serif;font-size:22px;text-transform:uppercase;display:flex;align-items:flex-end;padding:10px 12px;text-align:left;line-height:1;transition:transform .2s,box-shadow .3s}
 .br[aria-pressed=true]{border-color:#fff;box-shadow:0 0 0 3px var(--g);transform:scale(1.02)}
 .full{width:100%;margin-top:22px}
@@ -81,7 +82,7 @@ input[type=text],input[type=number]{width:100%;min-height:54px;border-radius:14p
   <section class="step in-seq" id="s2">
     <div class="kick">Step 2 of 3</div>
     <h2 class="d">Pick your <span class="g">brand</span></h2>
-    <p class="sub">Each one comes with its stage visual ready.</p>
+    <p class="sub">Tonight's partners. Each one has its stage visual ready.</p>
     <div class="brands" id="brands"></div>
     <button class="btn p full" id="n2" disabled>Next</button>
   </section>
@@ -121,7 +122,7 @@ input[type=text],input[type=number]{width:100%;min-height:54px;border-radius:14p
       </div>
       <div class="msg" id="msg" role="status"></div>
     </div>
-    <p class="note">Winner pays the second-highest bid + 10 €. Each brand wins at most 2 moments per artist. Ads on the screens are simulated over real stage footage.</p>
+    <p class="note">Winner pays the second-highest bid + 10 €. Each brand wins at most 2 moments per artist. Partner logos shown for demonstration. Ads on the LED panels are simulated over real stage photos and footage.</p>
   </section>
 </div>
 
@@ -136,11 +137,12 @@ input[type=text],input[type=number]{width:100%;min-height:54px;border-radius:14p
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="common.js"></script>
 <script src="stage.js"></script>
+<script src="stagecam.js"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
 const BRANDS = window.HD_BRANDS;
-const KEY = 'hypedrop-bidder-v2';
+const KEY = 'hypedrop-bidder-v3';
 let me = null;
 try { me = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(me)); } catch (e) {} };
@@ -166,7 +168,7 @@ $('name').addEventListener('keydown', e => { if (e.key === 'Enter' && $('name').
 $('n1').addEventListener('click', () => { draft.name = $('name').value.trim().slice(0, 20); show('s2'); });
 
 /* step 2 */
-$('brands').innerHTML = BRANDS.map(b => '<button class="br" type="button" aria-pressed="false" data-id="' + b.id + '" style="background:linear-gradient(135deg,' + b.c1 + ',' + b.c2 + ');color:' + b.ink + '">' + HD.esc(b.name) + '</button>').join('');
+$('brands').innerHTML = BRANDS.map(b => '<button class="br" type="button" aria-pressed="false" aria-label="' + HD.esc(b.name) + '" data-id="' + b.id + '" style="background:' + (b.bg || b.c1) + '">' + (b.logo ? '<img src="' + b.logo + '" alt="">' : HD.esc(b.name)) + '</button>').join('');
 $('brands').addEventListener('click', e => {
   const b = e.target.closest('.br'); if (!b) return;
   draft.brand = b.dataset.id;
@@ -179,21 +181,24 @@ $('n2').addEventListener('click', () => { show('s3'); });
 const pills = (id, fn) => { $(id).innerHTML = HD_SLOTS.map(s => '<button type="button" aria-pressed="false" data-s="' + s.id + '">' + s.name + '</button>').join(''); $(id).addEventListener('click', e => { const b = e.target.closest('button'); if (b) fn(b.dataset.s); }); };
 const press = (id, slot) => $(id).querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.s === slot));
 const pickFn = slot => {
+  if (slot === 'main-led' && pickProtected()) { protMsg(); return; }
   draft.slot = slot;
   const sl = HD.slot(slot);
-  pickStage.select(slot); pickStage.clearAds(); pickStage.ad(slot, draft.brand);
+  pickStage.select(slot); pickStage.clearAds(); pickStage.ad(slot, draft.brand, 'preview');
   const info = $('pickInfo'); info.classList.remove('on');
   setTimeout(() => {
     $('piName').textContent = sl.name;
     $('piLine').textContent = sl.line;
-    $('piFloor').textContent = sl.mult === 1 ? 'Standard floor price' : 'Floor price × ' + sl.mult;
+    $('piFloor').textContent = 'From €' + Math.round(150 * sl.mult / 10) * 10 + ' per drop';
     info.classList.add('on');
   }, 120);
   $('tapHint').textContent = 'Your ad, exactly here';
   press('pickPills', slot);
   $('n3').disabled = false;
 };
-const pickStage = HD.stageVideo($('pickStage'), { interactive: true, onPick: pickFn });
+const pickProtected = () => !state || state.protect !== false;
+const protMsg = () => { $('tapHint').textContent = 'The artist keeps the main LED sponsor-free tonight'; };
+const pickStage = HD.stageCam($('pickStage'), { interactive: true, protect: true, onPick: pickFn, onProtected: protMsg });
 pills('pickPills', pickFn);
 $('n3').addEventListener('click', () => {
   me = { id: HD.uid(), name: draft.name, brand: draft.brand, slot: draft.slot, budget: 100 + Math.floor(Math.random() * 39) * 50 };
@@ -203,21 +208,23 @@ $('n3').addEventListener('click', () => {
 /* live */
 const liveFn = slot => {
   if (!me) return;
+  if (slot === 'main-led' && state && state.protect !== false) { $('msg').textContent = 'The artist keeps the main LED sponsor-free right now.'; return; }
   me.slot = slot; save(); lastTop = null;
-  liveStage.select(slot); press('livePills', slot);
+  liveStage.select(slot); press('livePills', slot); showMine();
   $('msg').textContent = 'Switched to ' + HD.slot(slot).name.toLowerCase() + '.';
   render();
 };
-const liveStage = HD.stageVideo($('liveStage'), { interactive: true, onPick: liveFn });
+const liveStage = HD.stageCam($('liveStage'), { interactive: true, protect: true, onPick: liveFn, onProtected: () => { $('msg').textContent = 'The artist keeps the main LED sponsor-free right now.'; } });
 pills('livePills', liveFn);
+function showMine() { if (me && (!state || state.phase !== 'drop')) liveStage.ad(me.slot, me.brand, 'preview'); }
 function enterLive() {
   const b = HD.brand(me.brand);
   $('mine').innerHTML = '';
-  const sw = document.createElement('i'); sw.style.background = 'linear-gradient(135deg,' + b.c1 + ',' + b.c2 + ')';
+  const sw = document.createElement('i'); sw.style.background = b.c1;
   $('mine').append(sw, document.createTextNode(b.name + ' · ' + me.name));
   $('budget').textContent = HD.eur(me.budget);
   if (!HD_SLOTS.some(s => s.id === me.slot)) me.slot = 'main';
-  liveStage.select(me.slot); press('livePills', me.slot);
+  liveStage.select(me.slot); press('livePills', me.slot); showMine();
   show('live');
   hello(); render();
 }
@@ -234,7 +241,7 @@ const net = HD.connect({
   reject(p) { if (me && p.bidderId === me.id) { pending = false; $('msg').textContent = p.reason || 'Bid rejected'; render(); } },
   winner(p) {
     if (!me) return;
-    liveStage.ad(p.slot, p.brand);
+    liveStage.ad(p.slot, p.brand, 'live');
     if (p.bidderId === me.id) {
       me.budget = Math.max(0, me.budget - p.price); save();
       $('budget').textContent = HD.eur(me.budget);
@@ -272,15 +279,18 @@ function render() {
   const r = state.round, open = state.phase === 'build' && r;
   const info = r && r.slots ? r.slots[sl.id] : null;
   if (state.phase !== shownPhase) {
-    if (state.phase === 'build') liveStage.clearAds();
+    if (state.phase === 'build') { liveStage.clearAds(); showMine(); }
     if (state.phase !== 'build') $('msg').textContent = '';
     shownPhase = state.phase;
   }
   if (r && r.slots) liveStage.artist(r.artist);
-  if (r && r.slots) HD_SLOTS.forEach(s => { const t = r.slots[s.id].top; liveStage.label(s.id, open && t ? HD.eur(t.amount) : null); });
+  liveStage.protect(!!state.protect); pickStage.protect(!!state.protect);
+  if (r && r.slots) HD_SLOTS.forEach(s => { const t = r.slots[s.id] && r.slots[s.id].top; liveStage.label(s.id, open && t ? '€' + t.amount : null); });
+  if (state.hype != null) liveStage.hype(state.hype);
   $('rArtist').textContent = r ? r.artist : 'Main stage';
   $('timer').classList.toggle('hide', !open);
   const capped = open && r.capped && r.capped.includes(me.brand);
+  if (me.slot === 'main-led' && state.protect) { me.slot = 'dual-imag'; save(); liveStage.select(me.slot); press('livePills', me.slot); liveStage.clearAds(); showMine(); }
   if (state.phase === 'final') $('rTitle').innerHTML = 'Show <span class="g">over</span>';
   else if (open) $('rTitle').innerHTML = 'Auction <span class="g">open</span>';
   else if (state.phase === 'drop') $('rTitle').innerHTML = '<span class="g">Drop!</span>';

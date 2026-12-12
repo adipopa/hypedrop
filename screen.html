@@ -17,8 +17,9 @@ main{max-width:1240px;margin:0 auto;padding:24px 16px 80px}
 @media(max-width:960px){.top{grid-template-columns:minmax(0,1fr)}}
 .stagecard{padding:18px;overflow:hidden}
 .stagebox{position:relative;border-radius:12px;overflow:hidden;background:#050506}
-.pred{position:absolute;top:14px;left:14px;transition:opacity .4s}
-.msgline{position:absolute;left:0;right:0;bottom:16px;text-align:center;pointer-events:none}
+.pred{position:absolute;bottom:14px;left:14px;z-index:9;transition:opacity .4s}
+.bug{position:absolute;top:12px;right:14px;width:clamp(48px,7%,84px);opacity:.92;pointer-events:none}
+.msgline{position:absolute;z-index:9;left:0;right:0;bottom:16px;text-align:center;pointer-events:none}
 .msgline span{display:inline-block;padding:10px 18px;border-radius:999px;background:rgba(13,13,13,.82);font:700 14px Inter,sans-serif;text-transform:uppercase;letter-spacing:.05em;opacity:0;transform:translateY(10px);transition:opacity .6s cubic-bezier(.2,.7,.2,1),transform .6s cubic-bezier(.2,.7,.2,1)}
 .msgline span.on{opacity:1;transform:none}
 .hide{opacity:0;pointer-events:none}
@@ -102,6 +103,7 @@ td{padding:12px;border-bottom:1px solid var(--line);font-variant-numeric:tabular
   <span class="chip" id="net"><i class="dot"></i><b id="netTxt">Offline</b></span>
   <span class="chip"><b id="joinN">0</b>&nbsp;bidders</span>
   <div class="sp"></div>
+  <button class="btn" id="protBtn" title="Artist rule">Main LED: protected</button>
   <button class="btn" id="botBtn" title="Shortcut: B">Auto-bids on</button>
   <button class="btn p" id="nextBtn" title="Shortcut: Space">Start the show</button>
 </nav>
@@ -112,7 +114,7 @@ td{padding:12px;border-bottom:1px solid var(--line);font-variant-numeric:tabular
       <div class="eyebrow" style="margin-bottom:14px"><span id="evArtist">Main stage</span><i class="tri"></i><span id="evStatus">Waiting for the first drop</span></div>
       <div class="stagebox">
         <div id="stage"></div>
-        <div class="pred hide" id="pred"><span class="cd" id="predTxt">0<small>s</small></span></div>
+                <div class="pred hide" id="pred"><span class="cd" id="predTxt">0<small>s</small></span></div>
         <div class="msgline"><span id="msg"></span></div>
       </div>
       <div class="hrow"><span class="lab">Hype score · live</span><span class="d" id="hypeVal">0.45</span></div>
@@ -153,7 +155,7 @@ td{padding:12px;border-bottom:1px solid var(--line);font-variant-numeric:tabular
       <button class="btn" id="csvBtn">Export CSV</button>
     </div>
     <div class="card rep"><table><thead><tr><th>#</th><th>Time</th><th>Artist</th><th>Screen</th><th>Brand</th><th>Hype</th><th>Paid</th><th>Artist 20%</th></tr></thead><tbody id="rep"><tr><td colspan="8" class="empty">No moments sold yet.</td></tr></tbody></table></div>
-    <p class="hint">Demo with fictional artists and brands, fake money. Ads on the screens are simulated over real stage footage. Shortcuts: Space = next drop, B = auto-bids on/off.</p>
+    <p class="hint">Demo with fictional artists and fake money. Partner logos shown for demonstration. Ads on the LED panels are simulated over real stage photos and footage. Shortcuts: Space = next drop, B = auto-bids on/off.</p>
   </section>
 </main>
 
@@ -169,6 +171,7 @@ td{padding:12px;border-bottom:1px solid var(--line);font-variant-numeric:tabular
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="common.js"></script>
 <script src="stage.js"></script>
+<script src="stagecam.js"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -176,14 +179,15 @@ const CFG = window.HD_CONFIG, ARTISTS = window.HD_ARTISTS, BRANDS = window.HD_BR
 const AUCTION_MS = (CFG.AUCTION_SECONDS || 20) * 1000;
 const ROUNDS = ARTISTS.flatMap(a => [a, a]);
 const floorOf = (a, slot) => Math.round(a.floor * HD.slot(slot).mult / 10) * 10;
-const stage = HD.stageVideo($('stage'));
+let stage = null;
 
 let S;
 function fresh() {
   return { phase: 'idle', roundNo: 0, round: null, hype: .45, hist: [], start: performance.now(),
-    moments: [], wins: {}, stats: {}, bots: S ? S.bots : CFG.BOTS !== false, dropAt: 0, markDrop: false };
+    moments: [], wins: {}, stats: {}, bots: S ? S.bots : CFG.BOTS !== false, protect: S ? S.protect : true, dropAt: 0, markDrop: false };
 }
 S = fresh();
+stage = HD.stageCam($('stage'), { protect: S.protect, floorOf: slot => floorOf(S.round ? S.round.artist : ARTISTS[0], slot) });
 const joined = new Map();
 
 /* ---------- one message at a time ---------- */
@@ -207,7 +211,7 @@ const net = HD.connect({
 });
 function payload() {
   const r = S.round;
-  return { phase: S.phase, hype: +S.hype.toFixed(2), roundNo: S.roundNo, total: ROUNDS.length,
+  return { phase: S.phase, protect: S.protect, hype: +S.hype.toFixed(2), roundNo: S.roundNo, total: ROUNDS.length,
     round: r ? { id: r.id, artist: r.artist.name, remainMs: Math.max(0, r.endsAt - Date.now()),
       slots: Object.fromEntries(SLOTS.map(sl => { const t = r.slots[sl.id].top; return [sl.id, { floor: floorOf(r.artist, sl.id), top: t ? { bidderId: t.bidderId, name: t.name, brand: t.brand, amount: t.amount } : null }]; })),
       capped: BRANDS.filter(b => (S.wins[r.artist.name + '|' + b.id] || 0) >= 2).map(b => b.id) } : null };
@@ -219,6 +223,7 @@ setInterval(broadcast, 2000);
 function renderSlots() {
   const r = S.round;
   $('slots').innerHTML = SLOTS.map(sl => {
+    if (sl.id === 'main-led' && S.protect) return '<div class="sl"><span class="nm">' + sl.name + ' 🔒</span><span class="am">—</span><span class="wh">Kept sponsor-free by the artist</span></div>';
     const t = r && r.slots[sl.id].top, f = r ? floorOf(r.artist, sl.id) : null;
     return '<div class="sl' + (t ? ' hot' : '') + '"><span class="nm">' + sl.name + '</span><span class="am">' + (t ? HD.eur(t.amount) : '—') + '</span>' +
       '<span class="wh">' + (t ? HD.esc(HD.brand(t.brand).name + ' · ' + t.name) : (f ? 'Floor ' + HD.eur(f) : 'Opens at the next build-up')) + '</span></div>';
@@ -241,16 +246,18 @@ function next() {
   $('aucTimer').classList.remove('hide');
   $('evArtist').textContent = a.name; $('evStatus').textContent = 'Build-up';
   $('nextBtn').disabled = true; $('nextBtn').textContent = 'Auction running';
-  say('Build-up · 4 screens for sale', 3200);
+  stage.cam('cam-night');
+  say('Build-up · LED surfaces for sale', 3200);
   broadcast();
 }
 function takeBid(p, bot) {
   const r = S.round;
   if (S.phase !== 'build' || !r || p.roundId !== r.id) return;
-  const slotId = SLOTS.some(s => s.id === p.slot) ? p.slot : 'main';
+  const slotId = SLOTS.some(s => s.id === p.slot) ? p.slot : 'dual-imag';
   const sl = r.slots[slotId], floor = floorOf(r.artist, slotId);
   const amount = Math.floor(+p.amount), brand = HD.brand(p.brand);
   const reject = why => { if (!bot) net.send('reject', { bidderId: p.bidderId, roundId: r.id, reason: why }); };
+  if (slotId === 'main-led' && S.protect) return reject('The artist keeps the main LED sponsor-free');
   if (!isFinite(amount) || amount < floor) return reject('Below the floor of ' + HD.eur(floor) + ' for this screen');
   if (amount > 100000) return reject('Too high');
   if (sl.top && amount <= sl.top.amount) return reject('Someone already bid more on this screen');
@@ -258,7 +265,8 @@ function takeBid(p, bot) {
   const b = { bidderId: String(p.bidderId || 'x').slice(0, 40), name: String(p.name || 'Anon').slice(0, 24), brand: brand.id, amount, bot, slot: slotId };
   sl.bids.push(b); sl.top = b;
   renderSlots();
-  stage.label(slotId, brand.name + ' · ' + HD.eur(amount));
+  stage.label(slotId, brand.name + ' €' + amount);
+  stage.ad(slotId, brand.id, 'dim');
   const li = document.createElement('li');
   const l = document.createElement('span'), sw = document.createElement('i'), t = document.createElement('b');
   sw.className = 'sw'; sw.style.background = brand.c1;
@@ -289,8 +297,9 @@ function close() {
     r.slots[sl.id].top = Object.assign({}, w, { amount: price });
     net.send('winner', { roundId: r.id, slot: sl.id, bidderId: w.bidderId, name: w.name, brand: brand.id, price, bid: w.amount });
   });
-  // light the screens one at a time: main first, then sides, then outer
-  winners.forEach((w, i) => setTimeout(() => stage.ad(w.slot, w.brand), i * 450));
+  // drop: cut to the pyro camera, then light the panels one at a time
+  stage.clearAds(); stage.cam('cam-pyro');
+  winners.forEach((w, i) => setTimeout(() => stage.ad(w.slot, w.brand, 'live'), 300 + i * 450));
   $('aucState').innerHTML = winners.length ? '<span class="g">Drop</span>' : 'Stays <span class="g">sponsor-free</span>';
   $('evStatus').textContent = winners.length ? 'Drop · ' + winners.length + ' screen group' + (winners.length > 1 ? 's' : '') + ' sold' : 'Drop · unsold';
   say(winners.length ? 'Drop · hype ' + hype.toFixed(2) : 'No bids · sponsor-free drop', 3000);
@@ -311,14 +320,15 @@ function close() {
 function clock() { const s = Math.floor((performance.now() - S.start) / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
 
 /* ---------- simulated brand auto-bids (pre-set rules) ---------- */
-const BOTS = [{ id: 'bot-volta', brand: 'volta' }, { id: 'bot-frost', brand: 'frost' }, { id: 'bot-sun', brand: 'sun' }, { id: 'bot-snkr', brand: 'snkr' }];
+const BOTS = [{ id: 'bot-cocacola', brand: 'cocacola' }, { id: 'bot-orange', brand: 'orange' }, { id: 'bot-emag', brand: 'emag' }, { id: 'bot-takis', brand: 'takis' }];
 setInterval(() => {
   const r = S.round;
   if (!S.bots || S.phase !== 'build' || !r) return;
   const left = r.endsAt - Date.now();
   if (left > AUCTION_MS * .85 || left < 600 || Math.random() > .2) return;
   const bot = BOTS[Math.floor(Math.random() * BOTS.length)];
-  const slot = ['main', 'main', 'outer'][Math.floor(Math.random() * 3)];
+  const pool = S.protect ? ['dual-imag', 'dual-imag', 'wing-ribbons'] : ['dual-imag', 'dual-imag', 'wing-ribbons', 'main-led'];
+  const slot = pool[Math.floor(Math.random() * pool.length)];
   const sl = r.slots[slot];
   if (sl.top && sl.top.bidderId === bot.id) return;
   r.cap = r.cap || {};
@@ -351,6 +361,7 @@ function frame(now) {
   } else target = .45 + .05 * Math.sin(t * 1.3);
   S.hype += (target - S.hype) * .08;
   $('hypeVal').textContent = S.hype.toFixed(2);
+  stage.hype(S.hype);
   const last = S.hist[S.hist.length - 1];
   if (!last || t - last.t > .1) { S.hist.push({ t, h: S.hype, drop: S.markDrop }); S.markDrop = false; }
   while (S.hist.length && S.hist[0].t < t - 60) S.hist.shift();
@@ -410,6 +421,8 @@ $('csvBtn').addEventListener('click', () => {
 });
 
 /* ---------- controls ---------- */
+function setProtect(on) { S.protect = on; stage.protect(on); $('protBtn').textContent = on ? 'Main LED: protected' : 'Main LED: for sale'; renderSlots(); broadcast(); }
+$('protBtn').addEventListener('click', () => setProtect(!S.protect));
 function setBots(on) { S.bots = on; $('botBtn').textContent = on ? 'Auto-bids on' : 'Auto-bids off'; }
 $('botBtn').addEventListener('click', () => setBots(!S.bots));
 $('nextBtn').addEventListener('click', next);
@@ -417,7 +430,7 @@ $('restartBtn').addEventListener('click', () => {
   S = fresh(); $('final').classList.remove('open'); renderBoard(); renderSlots();
   $('rep').innerHTML = '<tr><td colspan="8" class="empty">No moments sold yet.</td></tr>';
   $('nextBtn').disabled = false; $('nextBtn').textContent = 'Start the show';
-  stage.artist('HYPEDROP'); stage.clearAds();
+  stage.clearAds(); HD_SLOTS.forEach(sl => stage.label(sl.id, null));
   $('aucState').innerHTML = 'Doors <span class="g">open</span>'; $('feed').innerHTML = '';
   broadcast();
 });
@@ -461,6 +474,7 @@ addEventListener('keydown', e => {
 }
 
 setBots(S.bots);
+setProtect(S.protect);
 renderSlots();
 renderBoard();
 requestAnimationFrame(frame);
