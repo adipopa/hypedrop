@@ -1,6 +1,6 @@
 // Projector page: lobby with QR → live leaderboard → sold/unsold takeover over the dotted stage (js/screen-stage.js).
-// Presenter controls with ?key=…: Space opens bidding, Shift+R or the Reset button resets.
-// Without a key in the URL, Shift+R asks for the key, and a key that works turns presenter mode on.
+// Presenter controls with ?key=…: Space or the Open bidding button starts, Shift+R or the Reset button resets.
+// Without a key in the URL, Space and Shift+R ask for the key, and a key that works turns presenter mode on.
 import { pickBackend } from './backend.js';
 import { errorCopy, esc, eur, money, leaderboard, ticker, timeLeftMs, clock, winnerRow } from './core.js';
 
@@ -151,15 +151,16 @@ function hint() {
   h.hidden = false;
   $('hintTxt').innerHTML = shown === 'lobby' ? '<kbd>Space</kbd> opens bidding &nbsp; <kbd>Shift</kbd>+<kbd>R</kbd> resets'
     : '<kbd>Shift</kbd>+<kbd>R</kbd> resets for the next round';
+  $('startBtn').hidden = shown !== 'lobby';
 }
 hint();
 
-// Resets with the URL key, or asks for one. A key that works is kept for this page.
-async function resetRound() {
+// Runs a presenter action with the URL key, or asks for one. A key that works is kept for this page.
+async function asPresenter(run, question) {
   const k = key || (prompt('Presenter key') || '').trim();
   if (!k) return;
-  if (!confirm('Reset the auction and remove everyone?')) return;
-  await live.reset(k);
+  if (question && !confirm(question)) return;
+  await run(k);
   if (!key) {
     key = k;
     params.set('key', k);
@@ -167,10 +168,14 @@ async function resetRound() {
     hint();
   }
 }
-$('resetBtn').addEventListener('click', async e => {
-  e.currentTarget.blur();   // so Space in the lobby opens bidding instead of clicking Reset again
-  try { await resetRound(); refresh(); } catch (err) { toast(errorCopy(err)); }
-});
+const openBidding = () => asPresenter(k => live.start(k));
+const resetRound = () => asPresenter(k => live.reset(k), 'Reset the auction and remove everyone?');
+for (const [id, action] of [['startBtn', openBidding], ['resetBtn', resetRound]]) {
+  $(id).addEventListener('click', async e => {
+    e.currentTarget.blur();   // so a later Space goes to the page shortcut, not to this button
+    try { await action(); refresh(); } catch (err) { toast(errorCopy(err)); }
+  });
+}
 
 let toastT = null;
 function toast(msg) {
@@ -184,12 +189,10 @@ document.addEventListener('keydown', async e => {
     if (e.code === 'KeyR' && e.shiftKey) {
       e.preventDefault();
       await resetRound();
-    } else if (!key) {
-      return;
     } else if (e.code === 'Space' && shown === 'lobby') {
       e.preventDefault();
-      await live.start(key);
-    } else if (e.code === 'KeyF') {
+      await openBidding();
+    } else if (e.code === 'KeyF' && key) {
       document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => {});
     } else return;
     refresh();
