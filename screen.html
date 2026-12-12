@@ -62,7 +62,6 @@ main{max-width:1240px;margin:0 auto;padding:24px 16px 80px}
 .num{font:700 18px Inter,sans-serif;font-variant-numeric:tabular-nums}
 .num small{display:block;font:600 11px Inter,sans-serif;text-transform:uppercase;color:var(--meta);letter-spacing:.04em}
 @media(max-width:700px){.lbr{grid-template-columns:2.4em minmax(0,1fr) minmax(0,1fr)}.lbr .bar,.lbr .hx{display:none}}
-.rep{overflow-x:auto}
 table{width:100%;border-collapse:collapse;font-size:15px}
 th{font:700 12px Inter,sans-serif;text-transform:uppercase;letter-spacing:.04em;color:var(--meta);text-align:left;padding:10px 12px;border-bottom:1px solid var(--line)}
 td{padding:12px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
@@ -141,12 +140,6 @@ td{padding:12px;border-bottom:1px solid var(--line);font-variant-numeric:tabular
   <div class="mq rise" aria-hidden="true"><div id="mq"></div></div>
 
   <section class="sec">
-    <div class="eyebrow">Proof for every brand<i class="tri"></i>updates live</div>
-    <div style="display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin-bottom:18px">
-      <h2 class="d" style="margin:0">Sponsor <span class="g">report</span></h2>
-      <button class="btn" id="csvBtn">Export CSV</button>
-    </div>
-    <div class="card rep"><table><thead><tr><th>#</th><th>Time</th><th>Artist</th><th>Screen</th><th>Brand</th><th>Hype</th><th>Paid</th><th>Artist 20%</th></tr></thead><tbody id="rep"><tr><td colspan="8" class="empty">No moments sold yet.</td></tr></tbody></table></div>
     <p class="hint">Demo with fictional artists and brands, fake money. Ads on the screens are simulated over real stage footage. Shortcuts: Space = next drop, B = auto-bids on/off.</p>
   </section>
 </main>
@@ -288,7 +281,7 @@ function close() {
   $('aucState').innerHTML = winners.length ? '<span class="g">Drop</span>' : 'Stays <span class="g">sponsor-free</span>';
   $('evStatus').textContent = winners.length ? 'Drop · ' + winners.length + ' screen group' + (winners.length > 1 ? 's' : '') + ' sold' : 'Drop · unsold';
   say(winners.length ? 'Drop · hype ' + hype.toFixed(2) : 'No bids · sponsor-free drop', 3000);
-  renderSlots(); renderReport();
+  renderSlots();
   net.send('closed', { roundId: r.id, none: !winners.length });
   broadcast();
   setTimeout(() => {
@@ -383,32 +376,18 @@ function boardRows() {
       '<span class="num">' + x.s.sold + '<small>Screens sold</small></span>' +
       '<span class="num">' + HD.eur(x.s.raised * .2) + '<small>Artist share</small></span></div>').join('');
 }
-function renderReport() {
-  if (!S.moments.length) return;
-  $('rep').innerHTML = S.moments.slice().reverse().map(m => '<tr><td>' + m.n + '</td><td>' + m.time + '</td><td>' + HD.esc(m.artist) + '</td><td>' + HD.esc(m.screen) + '</td><td>' + HD.esc(m.brand) + '</td><td>' + m.hype.toFixed(2) + '</td><td>' + HD.eur(m.price) + '</td><td>' + HD.eur(m.price * .2) + '</td></tr>').join('');
-}
 function showFinal() {
   S.phase = 'final';
   $('lbFinal').innerHTML = boardRows();
   $('final').classList.add('open');
   broadcast();
 }
-$('csvBtn').addEventListener('click', () => {
-  const rows = [['moment', 'time', 'artist', 'screen', 'brand', 'bidder', 'hype', 'paid_eur', 'artist_share_eur']]
-    .concat(S.moments.map(m => [m.n, m.time, m.artist, m.screen, m.brand, m.bidder, m.hype.toFixed(2), m.price, (m.price * .2).toFixed(2)]));
-  const csv = rows.map(r => r.map(v => '"' + String(v).replace(/"/g, '""') + '"').join(',')).join('\n');
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
-  a.download = 'hypedrop-sponsor-report.csv'; document.body.append(a); a.click(); a.remove();
-});
-
 /* ---------- controls ---------- */
 function setBots(on) { S.bots = on; $('botBtn').textContent = on ? 'Auto-bids on' : 'Auto-bids off'; }
 $('botBtn').addEventListener('click', () => setBots(!S.bots));
 $('nextBtn').addEventListener('click', next);
 $('restartBtn').addEventListener('click', () => {
   S = fresh(); $('final').classList.remove('open'); renderSlots();
-  $('rep').innerHTML = '<tr><td colspan="8" class="empty">No moments sold yet.</td></tr>';
   $('nextBtn').disabled = false; $('nextBtn').textContent = 'Start the show';
   stage.artist('HYPEDROP'); stage.clearAds();
   $('aucState').innerHTML = 'Doors <span class="g">open</span>'; $('feed').innerHTML = '';
