@@ -1,13 +1,16 @@
 // Projector page: lobby with QR → live leaderboard → sold/unsold takeover over the dotted stage (js/screen-stage.js).
-// Presenter controls with ?key=…: Space or the Open bidding button starts, Shift+R or the Reset button resets.
-// Without a key in the URL, Space and Shift+R ask for the key, and a key that works turns presenter mode on.
+// Presenter controls are always on screen: Space or Open bidding starts, Shift+R or Reset round resets.
+// The first action asks for the presenter key unless ?key= gave it; a key that works is remembered in this browser.
 import { pickBackend } from './backend.js';
 import { errorCopy, esc, eur, money, leaderboard, ticker, timeLeftMs, clock, winnerRow } from './core.js';
 
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 const live = pickBackend();
-let key = params.get('key');
+// The presenter key: from ?key=, or remembered in this browser after it once worked.
+const KEY_STORE = 'hypedrop-presenter-key';
+const storedKey = () => { try { return localStorage.getItem(KEY_STORE); } catch (e) { return null; } };
+let key = params.get('key') || storedKey();
 const cfg = window.HD_CONFIG || {};
 
 let state = null, offset = 0, shown = '', lastClose = 0, lastEnds = null, lastTopId = null, seq = 0;
@@ -146,27 +149,30 @@ setInterval(tick, 250);
 /* ---------- presenter ---------- */
 function hint() {
   $('presenter').hidden = !key;
-  const h = $('hint');
-  if (!key) { h.hidden = true; return; }
-  h.hidden = false;
   $('hintTxt').innerHTML = shown === 'lobby' ? '<kbd>Space</kbd> opens bidding &nbsp; <kbd>Shift</kbd>+<kbd>R</kbd> resets'
     : '<kbd>Shift</kbd>+<kbd>R</kbd> resets for the next round';
   $('startBtn').hidden = shown !== 'lobby';
 }
 hint();
 
-// Runs a presenter action with the URL key, or asks for one. A key that works is kept for this page.
+// Runs a presenter action with the known key, or asks for one. A key that works is remembered;
+// a rejected one is forgotten so the next action asks again.
 async function asPresenter(run, question) {
   const k = key || (prompt('Presenter key') || '').trim();
   if (!k) return;
   if (question && !confirm(question)) return;
-  await run(k);
-  if (!key) {
-    key = k;
-    params.set('key', k);
-    history.replaceState(null, '', location.pathname + '?' + params);
-    hint();
+  try {
+    await run(k);
+  } catch (err) {
+    if (err.message === 'BAD_KEY') setKey(null);
+    throw err;
   }
+  setKey(k);
+}
+function setKey(k) {
+  key = k;
+  try { k ? localStorage.setItem(KEY_STORE, k) : localStorage.removeItem(KEY_STORE); } catch (e) {}
+  hint();
 }
 const openBidding = () => asPresenter(k => live.start(k));
 const resetRound = () => asPresenter(k => live.reset(k), 'Reset the auction and remove everyone?');
@@ -192,7 +198,7 @@ document.addEventListener('keydown', async e => {
     } else if (e.code === 'Space' && shown === 'lobby') {
       e.preventDefault();
       await openBidding();
-    } else if (e.code === 'KeyF' && key) {
+    } else if (e.code === 'KeyF') {
       document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => {});
     } else return;
     refresh();
