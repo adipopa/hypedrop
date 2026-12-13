@@ -1,69 +1,53 @@
-# HypeDrop — HackStage 2026
+# HypeDrop — We sell the seconds a crowd never forgets
 
-> **Stable editing version:** `413cc56` (`actual-version-413cc`).
->
-> **Compatibility note:** This README describes the expanded feature set. The `413cc56` checkout is an earlier baseline and does not include every feature listed below; verify the code revision before relying on expanded deployment features.
+> **Brand Partnerships Track · HACKSTAGE 2026, Bucharest**  
+> **Repo & Commit:** [`adipopa/hypedrop`](https://github.com/adipopa/hypedrop) · `413cc56260c2fab8e509f909f91fcf205fbe66a0` (`actual-version-413cc`)
 
-HypeDrop is a B2B festival brand-moment auction prototype. Brands—or judges acting as brands—configure an offer and bid for a timed placement on the stage LEDs. The Festival Stage Operator controls the live stage and Hype Score. Festival attendees do not use HypeDrop.
+**HypeDrop** is a real-time B2B auction platform for festival stage LED screens. Instead of static, all-night logo placements that blend into the background, festivals sell timed **peak concert moments**—letting businesses bid live from their phones to light up the main stage screens right on the drop.
 
-## 2-minute setup
+## Why It Works
 
-1. Apply every SQL file in `supabase/migrations/` in filename order.
-2. Add the required server-side environment variables to Vercel.
-3. Deploy this directory as the Vercel project root. `vercel.json` enables clean URLs.
-4. For local testing, serve the project over HTTP and open `/screen.html?sandbox=1` and `/bid.html?sandbox=1`. On Vercel, use `/screen?sandbox=1` and `/bid?sandbox=1`.
+- **Reach beyond the venue:** Peak moments are when the crowd pulls out their phones. When a winning brand's visual, promo code, or QR code hits the stage LEDs at the drop, it lands in crowd videos shared online for days.
+- **Giveaways that build the crowd:** Businesses can bid on moments during sets by emerging artists and attach promo codes, QR codes, or giveaways—drawing fans to the stage and keeping them engaged until the drop.
+- **Everyone wins:**
+  - **Businesses:** Compete in real time for high-attention stage moments and organic social reach.
+  - **Artists:** Earn **20%** of every sold moment while keeping full control over how many moments are sold and which songs remain sponsor-free.
+  - **Festivals:** Turn existing stage LED infrastructure into a new revenue stream with fuller stages across the entire lineup.
 
-Required server-side variables:
+---
 
-- `SUPABASE_URL`
-- `SUPABASE_SERVICE_ROLE_KEY`
-- `PRESENTER_KEY`
-- `PRESENTER_SESSION_SECRET`
-- `HYPE_DEVICE_SECRET`
-- `HYPE_FEED_TOKEN`
+## How the App Works (`413cc56`)
 
-The architecture uses static HTML, CSS and browser ES modules, Vercel serverless API routes, Supabase Postgres and Realtime, and `SECURITY DEFINER` RPCs. The browser receives only the public Supabase anon key; server secrets must remain in Vercel environment variables.
+- **`/index.html`:** Landing page introducing HypeDrop with interactive stage particle visuals.
+- **`/screen.html` (`/screen`):** Main festival stage LED display. Shows the join QR code in the lobby, live bidding leaderboard during the round, and the winning business takeover once the timer closes.
+- **`/bid.html` (`/bid`):** Mobile bidding interface for businesses. Businesses scan the stage QR code, enter their brand name, and place live bids in `10 €` increments (with automatic 10-second anti-snipe timer extensions).
 
-## Run modes
+---
 
-### Judge / solo sandbox
+## 2-Minute Setup
 
-- `/screen?sandbox=1` starts a 25-second demo round without a presenter key.
-- `/bid?sandbox=1` joins the same sandbox from another tab.
-- Sandbox state syncs through BroadcastChannel and localStorage, with an in-memory fallback if storage is unavailable. It makes no Supabase writes and supports the Ballad / Tribute Guard.
-- The presenter can switch between Beach, Please! Main, NIBIRU Night and Demo Room to preview crowd-based cost-per-fan and artist-share telemetry.
-- Use **Simulate Rival Bid** to test outbidding.
+1. **Database (Supabase):**
+   - Run `supabase/migrations/20261212000000_live_auction.sql` in the Supabase SQL Editor (optionally apply `live/supabase/migrations/20261213000000_set_auction_duration_30s.sql` for 30-second rounds).
+   - Set your operator key in SQL:
+     ```sql
+     insert into public.presenter_key (key) values ('your-secret-key');
+     ```
+2. **Configure `config.js`:**
+   - Add your `SUPABASE_URL` and public `SUPABASE_KEY` (anon key) in `config.js`.
+3. **Deploy or Run Locally:**
+   - Deploy the repository root (or `live/`) to Vercel (`vercel.json` enables clean `/screen` and `/bid` routes), or serve locally over HTTP using `/screen.html` and `/bid.html`.
 
-### Live stage
+---
 
-- `/screen?key=SECRET` opens the presenter stage. `Space` starts bidding, `E` awards immediately, and `Shift+R` begins the two-step reset confirmation.
-- `/bid` is the live B2B campaign and bidding page. Festival attendees do not use it.
-- A bidder selects a name, one of five LED panels, and an offer type: Flash Deal, Stand / Food Traffic, or QR Activation. The selected offer and promo code appear in the sold-stage corner creative and crowd-facing QR preview.
-- Apply all migrations in filename order, then apply `supabase/patches/hackstage_award_and_safety.sql` for forced-award and anti-snipe support.
-- The `20261217000000_campaign_offers_and_ballad_guard.sql` migration persists offer modes and enforces the Ballad / Tribute pause during live bidding and auction transitions. It extends the auction timer by the pause duration when bidding resumes.
-- Existing core auction RPC contracts remain unchanged; the latest migration adds campaign metadata and guard RPCs.
+## Live Stage Controls
 
-## Hype Score and artist-moment protection
+- Open `/screen?key=your-secret-key` on the stage display (the key is remembered in the browser once verified).
+- **`Space`** (or **Open bidding**): Starts the live auction round for participating businesses.
+- **`Shift + R`** (or **Reset round**): Clears bids and resets the stage back to the QR lobby.
 
-The stage operator can use microphone/Web Audio analysis, FOH audio, simulation, or an external sensor feed. Optional sensor scores can be aggregated. The presenter-controlled Ballad / Tribute Guard blocks live bids during a protected artist moment. The crowd-facing stage QR opens a campaign-offer preview; attendees do not join the bidding interface.
+---
 
-## Tests
+## Stack & Disclosure (HackStage Art. 5.2)
 
-Run `node --check` on each project `.js` file, then run `node --test` from the project root.
-
-## Additional SQL patch
-
-After the migrations, run `supabase/patches/hackstage_award_and_safety.sql` in the Supabase SQL Editor. It adds forced-award support, anti-snipe caps, and normalized leetspeak nickname filtering.
-
-## HackStage Art. 5.2 disclosure: technologies, open-source libraries, assets and AI tools
-
-- Supabase Postgres and Realtime, using `@supabase/supabase-js`.
-- `qrcodejs` for stage join and crowd-facing campaign-offer QR codes.
-- Google Fonts: Anton and Inter.
-- Web Audio API for real-microphone frequency-energy analysis.
-- Canvas 2D particle engine for the landing page and stage LEDs.
-- Stage assets: the local `stage.mp4` camera clip, `stage-poster.jpg`, camera stills, and demo brand images in `brands/`.
-- AI-assisted implementation and review using Copilot SDK tooling in VS Code.
-- Hype Score simulation, signal bars and stage-palette matching are deterministic prototype features. The runtime does not call a third-party AI inference service or use a trained model.
-
-This prototype uses demo money and fictional or demonstration sponsor treatments. It does not implement real payments, identity or B2B verification, age verification, legal sponsor clearance, or full GDPR compliance.
+- **Architecture:** Static HTML, CSS, and browser ES modules (`js/`, `stage.js`, `stagecam.js`), HTML5 Canvas 2D visuals, `qrcodejs`, Google Fonts (*Anton*, *Inter*), and Supabase Postgres + Realtime (`SECURITY DEFINER` RPCs).
+- **Tooling & Media:** Local stage footage (`stage.mp4`, `stage-poster.jpg`, `cams/`), partner brand logos (`brands/`), and AI-assisted code/review via VS Code Copilot SDK.
