@@ -19,7 +19,7 @@ No tables needed: it uses Supabase Realtime broadcast only.
 Without keys the demo still runs: the big screen shows "Offline · auto-bids only" and three brands bid automatically.
 
 ## Running the show
-- **Space** or the green button: start the next drop. The auction stays open for 20 seconds (change `AUCTION_SECONDS` in `config.js`), the drop is predicted 6 s ahead, then the winner's visual hits the LED wall.
+- **Space** or the green button: start the next drop. The auction stays open for 30 seconds (set by `duration_s` in Supabase; apply the latest migration to update an existing project), the drop is predicted 6 s ahead, then the winner's visual hits the LED wall.
 - **B**: auto-bids on/off (turn them off if the room is bidding enough on its own).
 - 3 artists × 2 drops = 6 drops, then the final hype leaderboard.
 - Rules built in: artist floor price, second price + 10 €, max 2 drops per brand per artist, 20% to the artist.
