@@ -35,6 +35,7 @@ body[data-view=sold] .shade,body[data-view=unsold] .shade{background:linear-grad
 .lobby h1{font-size:13vh;line-height:.95;margin:0}
 .lobby .url{font:700 4.4vh/1.1 Inter,sans-serif;margin-top:3.5vh;color:var(--g);overflow-wrap:anywhere}
 .lobby .how{font-size:2.6vh;color:var(--body);margin-top:1.6vh;max-width:40ch}
+.lobby .how strong{display:block;color:var(--g);margin-bottom:.6em}
 .joined{display:flex;align-items:baseline;gap:1.2vw;margin-top:5vh}
 .joined .d{font-size:11vh;color:var(--ink)}
 .joined span{font:600 2.8vh Inter,sans-serif;color:var(--body)}
@@ -120,7 +121,7 @@ body[data-view=sold] .shade,body[data-view=unsold] .shade{background:linear-grad
   <div>
     <h1 class="d">Scan to bid on the drop</h1>
     <div class="url" id="url"></div>
-    <div class="how">Pick a nickname, get a fake budget. Highest bid when the timer hits zero takes over the stage screens.</div>
+    <div class="how"><strong>Demo: Judges act as businesses.</strong> Pick a nickname, get a fake budget. Highest bid when the timer hits zero takes over the stage screens.</div>
     <div class="joined"><span class="d" id="count">0</span><span id="countTxt">people in</span></div>
     <ul class="names" id="names"></ul>
   </div>
