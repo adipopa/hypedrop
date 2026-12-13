@@ -13,21 +13,21 @@ The **HypeDrop Exposure Engine** bridges live concert dynamics with programmatic
 ```
 ┌──────────────────────────────────────────────────────────────────────────────┐
 │                          STAGE & FOH TELEMETRY LAYER                         │
-│  [FOH Audio Bus] ───▶ [Web Audio FFT Analyzer] ───┐                          │
-│  [DMX / Lighting] ──▶ [Show Cue Listener] ────────┼──▶ [Exposure Scorer]     │
-│  [Pit Crowd Cam] ───▶ [Motion & Phone Density] ───┘           │              │
+│  [FOH Audio Bus] ───▶ [Web Audio FFT Analyzer] ───┐                         │
+│  [DMX / Lighting] ──▶ [Show Cue Listener] ────────┼──▶ [Exposure Scorer]    │
+│  [Pit Crowd Cam] ───▶ [Motion & Phone Density] ───┘           │              │ 
 └───────────────────────────────────────────────────────────────┼──────────────┘
                                                                 ▼
 ┌──────────────────────────────────────────────────────────────────────────────┐
 │                        DECISION & AUCTION ORCHESTRATOR                       │
-│  [Artist Guardrails] ──▶ [Buildup Slope Gate] ──▶ [Pre-Drop Auction Trigger] │
+│  [Artist Guardrails] ──▶ [Buildup Slope Gate] ──▶ [Pre-Drop Auction Trigger]│
 └───────────────────────────────────────────────────────────────┼──────────────┘
                                                                 │
                                           (Supabase Realtime Broadcast)
                                                                 ▼
 ┌──────────────────────────────────────────────────────────────────────────────┐
 │                         SETTLEMENT & LED DISPATCH LAYER                      │
-│  [/bid Mobile Clients] ◀──▶ [Anti-Snipe RPC] ──▶ [Beat-Synced LED Takeover]  │
+│  [/bid Mobile Clients] ◀──▶ [Anti-Snipe RPC] ──▶ [Beat-Synced LED Takeover]│
 └──────────────────────────────────────────────────────────────────────────────┘
 ```
 
