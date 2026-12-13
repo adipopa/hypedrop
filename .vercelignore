@@ -1,3 +1,9 @@
 docs/
 supabase/
 *.md
+tests/
+test
+live/test
+node_modules/
+package*.json
+.git/

@@ -5,36 +5,89 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#000000">
 <title>HypeDrop bid</title>
+<meta name="description" content="Enter your name or brand and bid for a 15-second festival stage corner campaign.">
+<meta property="og:title" content="HypeDrop - Brand Campaign Bidding">
+<meta property="og:description" content="Choose where your 15-second campaign appears on the festival stage and bid live.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://www.hypedrop.online/bid">
+<meta property="og:image" content="https://www.hypedrop.online/stage-poster.jpg">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="shortcut icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=4">
 <style>
-:root{--bg:#050506;--dock:#0b0b0d}
-html,body{background:var(--bg);transition:background .8s cubic-bezier(.76,0,.24,1),color .8s}
+:root{--bg:#050506;--dock:#0b0b0d;--won-bg:#050506;--won-stage-opacity:.8}
+html,body{background:var(--bg);touch-action:manipulation;transition:background .6s cubic-bezier(.76,0,.24,1),color .6s}
 /* dotted live stage, drawn by js/stage-dots.js */
-#stage{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;transition:opacity .8s cubic-bezier(.76,0,.24,1)}
+#stage{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;transition:opacity .6s cubic-bezier(.76,0,.24,1)}
 body[data-view=live] #stage{opacity:.16}
+body[data-view=join] #stage{opacity:.16}
 body[data-view=lost] #stage,body[data-view=unsold] #stage{opacity:.55}
+body[data-view=won] #stage{z-index:1;opacity:var(--won-stage-opacity)}
 main{position:relative;z-index:1}
 .eyebrow{margin-bottom:16px}
 body{min-height:100svh;display:flex;flex-direction:column;transition:box-shadow .5s}
 [hidden]{display:none!important}
 .nav{max-width:520px}
+.nav .logo{display:block;color:inherit;text-decoration:none}
+.nav .logo:focus-visible{outline:2px solid var(--g);outline-offset:4px;border-radius:2px}
 .nav .sp{flex:1}
 main{flex:1;width:100%;max-width:520px;margin:0 auto;padding:0 16px calc(24px + env(safe-area-inset-bottom))}
-.view{display:flex;flex-direction:column;min-height:calc(100svh - 96px)}
-/* join + waiting: the stage owns the top, the words sit under it */
-.view.staged{justify-content:flex-end;padding-top:calc(var(--stage-bottom,44svh) - 64px)}
+.view{display:flex;flex-direction:column;min-height:calc(100dvh - 80px);padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+.view.staged{justify-content:flex-start;padding-top:24px}
 .d .n{font-variant-numeric:tabular-nums}
 .d .cur{font-size:.46em;margin-left:.08em;vertical-align:.62em}
 .muted{color:var(--meta)}
 
 /* join */
-.join h1{font-size:clamp(56px,17vw,96px);margin:0 0 16px}
-.join p{color:var(--body);margin:0 0 28px;max-width:34ch;font-size:17px}
-.join input{width:100%;min-height:60px;border-radius:16px;border:1px solid rgba(255,255,255,.14);background:rgba(20,20,22,.85);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:var(--ink);font:600 20px Inter,sans-serif;padding:0 18px}
-.join input::placeholder{color:var(--meta);font-weight:500}
-.join .btn{width:100%;margin-top:12px;min-height:60px;font-size:16px}
+.join h1{font-size:clamp(52px,14vw,80px);line-height:.96;margin:0 0 10px}
+.join>p{color:var(--body);margin:0 0 14px;max-width:38ch;font-size:15px}
+.join input[type="text"]{display:block;width:100%;min-height:54px;border-radius:14px;border:1px solid rgba(255,255,255,.14);background:rgba(20,20,22,.92);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:var(--ink);font:600 18px Inter,sans-serif;padding:0 16px}
+.join input[type="text"]::placeholder{color:var(--meta);font-weight:500}
+.join .btn{width:100%;margin-top:6px;min-height:56px;font-size:16px}
+.stage-picker-card{margin:0 0 14px;padding:12px 10px 10px;border:1px solid rgba(255,255,255,.12);border-radius:16px;background:linear-gradient(145deg,rgba(23,24,27,.98),rgba(8,9,11,.98));box-shadow:0 12px 28px rgba(0,0,0,.24)}
+.stage-picker-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 4px 4px;color:var(--body);font:700 11px/1.2 Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase}
+.stage-picker-heading strong{color:var(--g);font-size:11px;white-space:nowrap}
+.stage-diagram{display:block;width:100%;height:auto;overflow:visible}
+.stage-diagram .stage-frame{fill:#090a0d;stroke:#31333a;stroke-width:1}
+.stage-diagram .stage-floor{stroke:#3a3d43;stroke-width:3;stroke-linecap:round}
+.stage-diagram .led-panel{cursor:pointer;outline:none}
+.stage-diagram .panel-face{fill:#171a1f;stroke:#555a63;stroke-width:1.5;transition:fill .18s,stroke .18s,filter .18s}
+.stage-diagram .led-panel:hover .panel-face{fill:#20252a;stroke:#c6cbd0}
+.stage-diagram .led-panel:focus-visible .panel-face{stroke:#fff;stroke-width:3}
+.stage-diagram .led-panel[aria-pressed="true"] .panel-face{fill:#17251a;stroke:#2BFF1C;stroke-width:2.5;filter:drop-shadow(0 0 5px rgba(43,255,28,.75))}
+.stage-diagram .panel-name{fill:#c4c6ca;font:700 7px Inter,system-ui,sans-serif;letter-spacing:.04em;text-anchor:middle;pointer-events:none}
+.stage-diagram .led-panel[aria-pressed="true"] .panel-name{fill:#fff}
+.stage-diagram .ad-corner{opacity:0;transition:opacity .18s;pointer-events:none}
+.stage-diagram .led-panel[aria-pressed="true"] .ad-corner{opacity:1}
+.stage-diagram .ad-corner rect{fill:rgba(43,255,28,.16);stroke:#2BFF1C;stroke-width:1;filter:drop-shadow(0 0 4px rgba(43,255,28,.8))}
+.stage-diagram .ad-corner text{fill:#2BFF1C;font:900 6px Inter,system-ui,sans-serif;letter-spacing:-.02em;text-anchor:middle;dominant-baseline:middle;pointer-events:none}
+.stage-picker-hint{margin:0;text-align:center;color:var(--meta);font:500 11px/1.35 Inter,sans-serif}
+.name-field{display:block;margin:0 0 5px;color:var(--body);font:700 12px Inter,sans-serif;letter-spacing:.04em;text-transform:uppercase}
+.promo-preview{margin:5px 0 0;color:var(--meta);font:600 12px Inter,sans-serif}
+.promo-preview strong{color:var(--g);letter-spacing:.08em}
+.offer-type{margin:0 0 12px}
+.offer-type-label{display:block;margin:0 0 6px 2px;color:var(--meta);font:700 10px/1.2 Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase}
+.offer-type-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.offer-type-options button{min-width:0;height:36px;padding:0 5px;border:1px solid rgba(255,255,255,.13);border-radius:999px;background:rgba(26,26,29,.92);color:var(--body);font:700 10px/1.1 Inter,sans-serif;cursor:pointer;white-space:nowrap;transition:background .18s,border-color .18s,color .18s}
+.offer-type-options button[aria-pressed="true"]{border-color:var(--g);background:rgba(43,255,28,.12);color:var(--g);box-shadow:inset 0 0 0 1px rgba(43,255,28,.12)}
+.offer-type-options button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.auto-bid-live{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:10px;margin-top:14px;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:rgba(20,20,22,.9)}
+.auto-toggle{display:flex;align-items:center;gap:8px;color:var(--ink);font:700 13px Inter,sans-serif;white-space:nowrap;cursor:pointer}
+.auto-switch{position:relative;display:inline-flex;flex:none;width:44px;height:24px}
+.auto-switch input[type="checkbox"]{position:absolute;inset:0;z-index:2;width:44px;height:24px;margin:0;opacity:0;cursor:pointer}
+.auto-switch .track{position:absolute;inset:0;border-radius:999px;background:#48494e;transition:background .2s}
+.auto-switch .track:after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0008;transition:transform .2s}
+.auto-switch input:checked+.track{background:#2BFF1C}
+.auto-switch input:checked+.track:after{transform:translateX(20px);background:#071007}
+.auto-switch input:focus-visible+.track{outline:2px solid #fff;outline-offset:3px}
+.auto-cap{display:flex;align-items:center;justify-content:flex-end;gap:5px;color:var(--body);font:600 11px Inter,sans-serif;white-space:nowrap}
+.auto-cap input{width:68px;min-height:34px;border:1px solid var(--line);border-radius:9px;background:#171719;color:var(--ink);font:700 13px Inter,sans-serif;text-align:center;padding:0 5px}
+.auto-pill{display:inline-flex;margin-top:8px;padding:6px 10px;border-radius:999px;background:rgba(43,255,28,.12);color:var(--g);font:700 12px Inter,sans-serif}
+.auto-bid-live .auto-pill{grid-column:1/-1;margin:0}
+.cancel-auto{justify-self:end;border:1px solid var(--line);border-radius:999px;background:var(--card2);color:var(--ink);min-height:32px;padding:0 10px;font:700 12px Inter,sans-serif}
+.switch-link{display:inline-block;margin-top:12px;color:var(--body);font:600 13px Inter,sans-serif;text-decoration:underline;cursor:pointer}
 .err{min-height:24px;margin-top:10px;color:var(--red);font-weight:600;font-size:15px}
 
 /* waiting */
@@ -45,7 +98,6 @@ main{flex:1;width:100%;max-width:520px;margin:0 auto;padding:0 16px calc(24px + 
 .pulse i{width:10px;height:10px;border-radius:50%;background:var(--g);box-shadow:0 0 12px var(--g);animation:beat 1.4s ease-in-out infinite;flex:none}
 @keyframes beat{50%{opacity:.25;transform:scale(.7)}}
 .wait .count{margin-top:8px;color:var(--meta);font-size:15px}
-
 /* live */
 .live{padding-bottom:220px}
 .bar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:18px}
@@ -76,7 +128,7 @@ body.outbid{animation:outbid .9s ease-out}
 /* bid dock: thumb zone */
 .dock{position:fixed;left:0;right:0;bottom:0;z-index:25;background:linear-gradient(180deg,rgba(14,14,16,0),var(--dock) 22%);padding:28px 16px calc(14px + env(safe-area-inset-bottom))}
 .dock .in{max-width:488px;margin:0 auto}
-.step{display:grid;grid-template-columns:64px minmax(0,1fr) 64px;align-items:center;gap:10px}
+.step{display:grid;grid-template-columns:44px 44px 44px minmax(0,1fr) 44px 44px 44px;align-items:center;gap:3px}
 .step .btn{min-height:64px;padding:0;font-size:20px;border-radius:18px}
 .step .val{text-align:center;font-size:48px;line-height:1}
 .dock .bid{width:100%;margin-top:10px;min-height:64px;font-size:18px;border-radius:18px}
@@ -84,28 +136,44 @@ body.outbid{animation:outbid .9s ease-out}
 .msg{min-height:20px;margin-top:8px;text-align:center;color:var(--body);font-size:14px;font-weight:500}
 
 /* closed */
+.end{align-items:center;text-align:center}
+.end .eyebrow{justify-content:center}
 .end h2{font-size:clamp(56px,18vw,92px);margin:0 0 8px;overflow-wrap:anywhere}
 .end .amt{font-size:clamp(80px,28vw,140px);margin:8px 0 22px}
-.end p{font-size:18px;margin:0;max-width:30ch}
-.end .btn{margin-top:32px;align-self:flex-start}
-body[data-view=won]{background:var(--g);color:#000}
-body[data-view=won] .nav{background:rgba(0,0,0,.08);border-color:rgba(0,0,0,.15)}
-body[data-view=won] .logo span{color:#000}
-body[data-view=won] .chip{background:rgba(0,0,0,.12);color:#000}
-body[data-view=won] .eyebrow{color:#000}
-body[data-view=won] .tri{border-top-color:#000}
-body[data-view=won] .end p{color:#000;font-weight:600}
-body[data-view=won] .end .btn{background:#000;color:#fff;border-color:#000}
-.end.won{clip-path:inset(0 0 0 0);animation:rise 1s cubic-bezier(.76,0,.24,1)}
-@keyframes rise{from{clip-path:inset(100% 0 0 0)}}
+.end .amt .cur{font-size:.44em;vertical-align:.72em}
+.end p{font-size:18px;margin:0 auto;max-width:28ch}
+.end .btn{margin-top:32px;align-self:center}
+html:has(body[data-view=won]),body[data-view=won]{background:var(--won-bg);color:#fff}
+body[data-view=won] main{z-index:2}
+body[data-view=won] .nav{background:rgba(18,18,20,.88);border-color:rgba(43,255,28,.32)}
+body[data-view=won] .logo span{color:var(--g)}
+body[data-view=won] .chip{background:rgba(255,255,255,.1);color:#fff}
+body[data-view=won] .on .dot{background:var(--g);box-shadow:0 0 10px var(--g)}
+body[data-view=won] .eyebrow{color:#fff}
+body[data-view=won] .tri{border-top-color:var(--g)}
+body[data-view=won] .end.won h2{color:#fff}
+body[data-view=won] .end.won h2 span,body[data-view=won] .end.won .amt{color:var(--g)}
+body[data-view=won] .end p{color:#fff;font-weight:600}
+body[data-view=won] .end .btn{background:var(--g);color:#000;border-color:var(--g)}
+.end.won{animation:wonIn .55s cubic-bezier(.2,.8,.2,1)}
+@keyframes wonIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
 .end.lost .amt{color:var(--ink)}
 .end.lost p{color:var(--body)}
+@media(min-width:900px){
+  body[data-view=won] .nav{max-width:1200px;width:calc(100% - 48px);margin-top:24px;padding:12px 18px}
+  body[data-view=won] main{display:flex;justify-content:flex-end;max-width:1200px;padding:0 32px 24px}
+  body[data-view=won] .end.won{width:min(48%,560px);min-height:calc(100svh - 112px);justify-content:center;align-items:flex-start;padding-top:0;text-align:left}
+  body[data-view=won] .end.won .eyebrow{justify-content:flex-start}
+  body[data-view=won] .end.won h2{font-size:clamp(72px,8vw,132px)}
+  body[data-view=won] .end.won .amt{font-size:clamp(104px,12vw,190px);margin:8px 0 22px}
+  body[data-view=won] .end.won p{margin:0;max-width:32ch}
+}
 </style>
 </head>
 <body data-view="">
 <canvas id="stage" aria-hidden="true"></canvas>
 <nav class="nav">
-  <div class="logo">HYPE<span>DROP</span></div>
+  <a class="logo" href="/#screens" aria-label="HypeDrop — go to the Screens section">HYPE<span>DROP</span></a>
   <div class="sp"></div>
   <span class="chip" id="net"><i class="dot"></i><b id="netTxt">Connecting</b></span>
 </nav>
@@ -113,64 +181,126 @@ body[data-view=won] .end .btn{background:#000;color:#fff;border-color:#000}
 <main>
   <!-- join -->
   <section class="view join staged" data-view="join" hidden>
-    <div class="eyebrow">HACKSTAGE 2026<i class="tri"></i>Live auction</div>
+    <div class="eyebrow">HACKSTAGE 2026<i class="tri"></i>Brand campaign auction</div>
     <h1 class="d">Bid on the drop</h1>
-    <p>Pick a nickname and get a fake budget. The top bid when the timer hits zero takes over the stage screens.</p>
+    <p>Pick a name and tap where your 15s corner moment lands on stage.</p>
     <form id="joinForm" novalidate>
-      <input type="text" id="nick" maxlength="16" placeholder="Your nickname" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Your nickname" enterkeyhint="go">
-      <button class="btn p" id="joinBtn" type="submit" disabled>Join</button>
+      <div class="stage-picker-card">
+        <div class="stage-picker-heading"><span>Choose your stage corner</span><strong id="selectedSlotName">Main Left</strong></div>
+        <svg class="stage-diagram" viewBox="0 0 386 166" role="group" aria-label="Interactive festival stage screen selector">
+          <path class="stage-frame" d="M5 145 L5 137 L381 137 L381 145 Q193 165 5 145Z"/>
+          <path class="stage-floor" d="M18 151 Q193 164 368 151"/>
+          <g class="led-panel" data-slot="Outer Left" role="button" tabindex="0" aria-pressed="false" aria-label="Select Outer Left screen">
+            <rect class="panel-face" x="4" y="76" width="68" height="63" rx="4"/>
+            <text class="panel-name" x="38" y="96"><tspan x="38">OUTER</tspan><tspan x="38" dy="9">LEFT</tspan></text>
+            <g class="ad-corner"><rect x="7" y="121" width="62" height="14" rx="2"/><text x="38" y="128" textLength="55" lengthAdjust="spacingAndGlyphs">15s AD · 4%</text></g>
+          </g>
+          <g class="led-panel" data-slot="Main Left" role="button" tabindex="0" aria-pressed="true" aria-label="Select Main Left screen">
+            <rect class="panel-face" x="76" y="54" width="68" height="85" rx="4"/>
+            <text class="panel-name" x="110" y="81"><tspan x="110">MAIN</tspan><tspan x="110" dy="9">LEFT</tspan></text>
+            <g class="ad-corner"><rect x="79" y="121" width="62" height="14" rx="2"/><text x="110" y="128" textLength="55" lengthAdjust="spacingAndGlyphs">15s AD · 4%</text></g>
+          </g>
+          <g class="led-panel" data-slot="Center Stage" role="button" tabindex="0" aria-pressed="false" aria-label="Select Center Stage screen">
+            <rect class="panel-face" x="148" y="32" width="90" height="107" rx="4"/>
+            <text class="panel-name" x="193" y="68"><tspan x="193">CENTER</tspan><tspan x="193" dy="10">STAGE</tspan></text>
+            <g class="ad-corner"><rect x="163" y="121" width="60" height="14" rx="2"/><text x="193" y="128" textLength="55" lengthAdjust="spacingAndGlyphs">15s AD · 4%</text></g>
+          </g>
+          <g class="led-panel" data-slot="Main Right" role="button" tabindex="0" aria-pressed="false" aria-label="Select Main Right screen">
+            <rect class="panel-face" x="242" y="54" width="68" height="85" rx="4"/>
+            <text class="panel-name" x="276" y="81"><tspan x="276">MAIN</tspan><tspan x="276" dy="9">RIGHT</tspan></text>
+            <g class="ad-corner"><rect x="245" y="121" width="62" height="14" rx="2"/><text x="276" y="128" textLength="55" lengthAdjust="spacingAndGlyphs">15s AD · 4%</text></g>
+          </g>
+          <g class="led-panel" data-slot="Outer Right" role="button" tabindex="0" aria-pressed="false" aria-label="Select Outer Right screen">
+            <rect class="panel-face" x="314" y="76" width="68" height="63" rx="4"/>
+            <text class="panel-name" x="348" y="96"><tspan x="348">OUTER</tspan><tspan x="348" dy="9">RIGHT</tspan></text>
+            <g class="ad-corner"><rect x="317" y="121" width="62" height="14" rx="2"/><text x="348" y="128" textLength="55" lengthAdjust="spacingAndGlyphs">15s AD · 4%</text></g>
+          </g>
+        </svg>
+        <p class="stage-picker-hint">The glowing rectangle marks your 15-second LED ad.</p>
+      </div>
+      <div class="offer-type">
+        <span class="offer-type-label">What your 15s corner drives</span>
+        <div class="offer-type-options" id="offerTypeOptions" role="group" aria-label="Campaign conversion mode">
+          <button type="button" data-offer-type="flash_deal" aria-pressed="true">Flash Deal · -30%</button>
+          <button type="button" data-offer-type="stand_traffic" aria-pressed="false">Stand / Food</button>
+          <button type="button" data-offer-type="qr_activation" aria-pressed="false">QR Activation</button>
+        </div>
+      </div>
+      <label class="name-field" for="nick">Name / Brand</label>
+      <input type="text" id="nick" maxlength="16" placeholder="Your name or brand" autocomplete="off" autocapitalize="words" spellcheck="false" aria-label="Your name or brand" enterkeyhint="go">
+      <p class="promo-preview">Auto-generated promo: <strong id="promoPreview">DROP30</strong></p>
+      <button class="btn p" id="joinBtn" type="submit" disabled>Join the auction</button>
       <div class="err" id="joinErr" role="alert"></div>
     </form>
   </section>
 
   <!-- waiting -->
   <section class="view wait staged" data-view="waiting" hidden>
-    <div class="eyebrow">Next drop<i class="tri"></i>Brand moment</div>
-    <h2 class="d" id="wName">You're in</h2>
-    <div class="lab">Your budget</div>
+    <div class="eyebrow">Next campaign<i class="tri"></i>Brand moment</div>
+    <h2 class="d" id="wName">Brand campaign queued</h2>
+    <div class="lab">Demo bidding budget</div>
     <div class="d big" id="wBudget"></div>
-    <div class="pulse"><i></i>Waiting for the presenter to open the auction</div>
+    <div class="pulse"><i></i>Waiting for the stage operator to open the brand campaign auction</div>
     <div class="count" id="wCount"></div>
+    <a class="switch-link" id="switchBrand" role="button">Switch brand / name</a>
   </section>
 
   <!-- live -->
   <section class="view live" data-view="live" hidden>
     <div class="bar">
-      <div class="timer" id="timerWrap"><span class="d" id="timer">0:45</span><small>left</small></div>
+      <div class="timer" id="timerWrap"><span class="d" id="timer">0:30</span><small>left</small></div>
       <span class="bud" id="budget"></span>
     </div>
     <div class="hero">
-      <div class="eyebrow">Top bid<i class="tri"></i>Live</div>
+      <div class="eyebrow">Top campaign bid<i class="tri"></i>Live</div>
       <div class="d amt" id="topAmt"></div>
       <div class="who" id="topWho"></div>
+    </div>
+    <div class="auto-bid-live" aria-label="Auto-bid controls">
+      <label class="auto-toggle" for="autoBidToggle">
+        <span class="auto-switch"><input id="autoBidToggle" type="checkbox" aria-label="Enable auto-bid"><span class="track"></span></span>
+        <span>Auto-bid</span>
+      </label>
+      <label class="auto-cap" for="autoBidCap">Auto-bid max: <input id="autoBidCap" type="number" min="500" step="10" value="1200" aria-label="Auto-bid maximum euros"> €</label>
+      <span class="auto-pill" id="autoBidPill" hidden></span>
+      <button class="cancel-auto" id="autoBidCancel" type="button" hidden>Cancel</button>
     </div>
     <ol class="board" id="board" aria-label="Top bidders"></ol>
   </section>
 
   <!-- closed -->
   <section class="view end won staged" data-view="won" hidden>
-    <div class="eyebrow">Sold<i class="tri"></i>The slot is yours</div>
-    <h2 class="d">You won</h2>
+    <div class="eyebrow">Brand Campaign Settlement<i class="tri"></i>Winning placement</div>
+    <h2 class="d">LIVE ON STAGE</h2>
+    <p id="wonPromo">Promo code shown to the crowd</p>
+    <div class="count">LIVE ON STAGE · 15s corner slot</div>
     <div class="d amt" id="wonAmt"></div>
-    <p>Look up. Your moment is on the big screen.</p>
+    <p>37.5% artist share settled</p>
   </section>
   <section class="view end lost staged" data-view="lost" hidden>
-    <h2 class="d" id="lostWho">Sold</h2>
-    <div class="d amt" id="lostAmt"></div>
-    <p id="lostMine"></p>
+    <h2 class="d" id="lostWho">Winner took the drop</h2>
   </section>
   <section class="view end lost staged" data-view="unsold" hidden>
     <h2 class="d">No bids</h2>
     <p>Nobody bid, so this moment stays unsold.</p>
+  </section>
+  <section class="view wait staged" data-view="closedWaiting" hidden>
+    <div class="eyebrow">Round closed<i class="tri"></i>Summary</div>
+    <h2 class="d">Waiting for the presenter to start the next round</h2>
+    <div class="count" id="closedSummary"></div>
   </section>
 </main>
 
 <div class="dock" data-view="live" hidden>
   <div class="in">
     <div class="step">
+      <button class="btn" id="minus100" type="button" aria-label="Lower by 100 €">−100</button>
+      <button class="btn" id="minus50" type="button" aria-label="Lower by 50 €">−50</button>
       <button class="btn" id="minus" type="button" aria-label="Lower by 10 €">−10</button>
       <div class="d val" id="amt" aria-live="polite"></div>
       <button class="btn" id="plus" type="button" aria-label="Raise by 10 €">+10</button>
+      <button class="btn" id="plus50" type="button" aria-label="Raise by 50 €">+50</button>
+      <button class="btn" id="plus100" type="button" aria-label="Raise by 100 €">+100</button>
     </div>
     <button class="btn p bid" id="bidBtn" type="button">Bid</button>
     <div class="holding" id="holding" hidden>You're winning. Hold on.</div>
@@ -180,7 +310,7 @@ body[data-view=won] .end .btn{background:#000;color:#fff;border-color:#000}
 
 <script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script type="module" src="js/phone.js"></script>
-<script src="js/stage-dots.js"></script>
+<script src="js/stage-dots.js?v=3"></script>
+<script type="module" src="js/phone.js?v=7"></script>
 </body>
 </html>

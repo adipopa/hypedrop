@@ -4,18 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>HypeDrop</title>
-<meta name="claude:search" content="A one-page pitch for HypeDrop, a live auction for the peak moments of a concert. A cloud of green particles follows the scroll and morphs from a dotted figure holding a sphere ringed by orbiting partner logos into an audio equalizer, a dotted festival stage whose LED screens show the artist visuals with a small brand moment blended into one corner, and an auction room seen from the back, with an auctioneer striking a gavel and bidders raising paddles, next to short sections about the hype score and the screens. Dark festival style with condensed headlines.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 <meta name="description" content="HypeDrop sells the seconds a crowd never forgets: live, small brand moments on festival LED screens, timed to the drop.">
 <meta property="og:title" content="HypeDrop">
 <meta property="og:description" content="We sell the seconds a crowd never forgets.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://www.hypedrop.online/">
+<meta property="og:image" content="https://www.hypedrop.online/stage-poster.jpg">
 <meta name="theme-color" content="#050506">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23050506'/%3E%3Cpath d='M8 10h16l-8 13z' fill='%232BFF1C'/%3E%3C/svg%3E">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="brands/beachplease.png" as="image">
 <style>
 html,body{background:#050506;transition:background .8s cubic-bezier(.76,0,.24,1),color .8s}
+html{scroll-behavior:smooth;scroll-padding-top:24px}
 body.inv{background:#f4f4f2;color:#0d0d0d}
 #fx{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
 .nav{z-index:20}
@@ -27,6 +30,12 @@ body.inv .nav .logo{color:#0d0d0d}
 body.inv .nav a.lk{color:#3a3a3d}
 main{position:relative;z-index:1}
 .s{min-height:100vh;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:40px;max-width:1200px;margin:0 auto;padding:120px max(5vw,16px)}
+.sec{position:relative;scroll-margin-top:18px}
+.sec::after{content:"";position:absolute;inset:28px 3vw;z-index:2;pointer-events:none;border:1px solid rgba(43,255,28,.38);border-radius:22px;opacity:0}
+.sec.nav-arrival::after{animation:section-arrival 1.15s cubic-bezier(.2,.7,.2,1) both}
+@keyframes section-arrival{0%{opacity:0;transform:scale(.985);box-shadow:0 0 0 rgba(43,255,28,0)}35%{opacity:.8;box-shadow:0 0 34px rgba(43,255,28,.18)}100%{opacity:0;transform:scale(1);box-shadow:0 0 0 rgba(43,255,28,0)}}
+.tbtns a[aria-current="location"]{opacity:1;color:#fff;border-color:rgba(43,255,28,.65);box-shadow:0 0 18px rgba(43,255,28,.2)}
+.tbtns a[aria-current="location"].live{color:#0d0d0d}
 .s.r .txt{grid-column:2}
 .s.c{grid-template-columns:minmax(0,1fr);text-align:center;justify-items:center}
 @media(max-width:800px){.s,.s.r{grid-template-columns:minmax(0,1fr)}.s.r .txt{grid-column:1}.s{align-items:end;padding-bottom:12vh}}
@@ -51,7 +60,7 @@ body.inv .g{color:#0d0d0d;background:var(--g);padding:0 .08em}
 .mq div{display:flex;gap:36px;width:max-content;animation:mq 34s linear infinite;align-items:center}
 .mq .d{font-size:clamp(36px,5vw,64px)}
 @keyframes mq{to{transform:translateX(-50%)}}
-.partners{position:relative;z-index:1;background:#050506;max-width:1100px;margin:0 auto;padding:40px 16px 56px;border-top:1px solid var(--line)}
+.partners{position:relative;z-index:1;background:#050506;width:100%;margin:0;padding:40px 16px 56px;border-top:1px solid var(--line)}
 .plogos{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:clamp(24px,5vw,64px);margin-top:28px}
 .plogos img{height:clamp(30px,4vw,48px);width:auto;opacity:.85;transition:opacity .3s}
 .plogos img:hover{opacity:1}
@@ -91,16 +100,27 @@ body.inv .g{color:#0d0d0d;background:var(--g);padding:0 .08em}
 .tbtns a:hover{background:#232326;color:#fff;box-shadow:0 0 18px rgba(43,255,28,.35)}
 .tbtns a.live:hover{background:var(--g2);color:#0d0d0d;box-shadow:0 0 24px rgba(43,255,28,.6)}
 .foot{position:relative;z-index:1;color:var(--meta);font-size:13px;text-align:center;padding:0 16px 40px}
-@media (prefers-reduced-motion:reduce){.reveal>*{opacity:1;transform:none}}
+.demo-pill{position:fixed;right:18px;bottom:18px;z-index:40;transform:translateY(24px) scale(.96);opacity:0;pointer-events:none;transition:transform .5s cubic-bezier(.2,.8,.25,1.15),opacity .3s,box-shadow .3s}
+.demo-pill.show{transform:none;opacity:1;pointer-events:auto;box-shadow:0 0 22px rgba(43,255,28,.22)}
+.route-transition{position:fixed;inset:0;z-index:100;display:grid;place-content:center;justify-items:center;gap:20px;background:radial-gradient(ellipse at 50% 62%,rgba(43,255,28,.1),transparent 40%),#050506;transform:translateY(102%);transition:transform .58s cubic-bezier(.76,0,.24,1);pointer-events:none}
+html.route-leaving .route-transition{transform:translateY(0)}
+.route-transition-mark{font:400 clamp(44px,9vw,100px)/.9 Anton,Impact,sans-serif;letter-spacing:.01em;color:var(--ink);opacity:0;transform:translateY(18px);transition:opacity .3s .12s,transform .45s cubic-bezier(.2,.7,.2,1) .12s}
+.route-transition-mark span{color:var(--g)}
+html.route-leaving .route-transition-mark{opacity:1;transform:none}
+.route-transition-line{width:clamp(100px,18vw,220px);height:2px;background:linear-gradient(90deg,transparent,var(--g),transparent);transform:scaleX(0);transform-origin:center;transition:transform .45s cubic-bezier(.2,.7,.2,1) .18s}
+html.route-leaving .route-transition-line{transform:scaleX(1)}
+@media(max-width:500px){.tree{width:360px;max-width:96vw}.tbtns a{padding:9px 10px;font-size:11px}.demo-pill{right:10px;bottom:10px}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.reveal>*{opacity:1;transform:none}.sec.nav-arrival::after{animation:none}.route-transition{transition:none}.route-transition-mark,.route-transition-line{transition:none}}
 </style>
 </head>
 <body>
 <canvas id="fx" aria-hidden="true"></canvas>
+<a class="btn p demo-pill" id="demoPill" href="/screen?sandbox=1">Try Demo</a>
 
 <header class="tree" id="tree">
   <a class="tname" href="#top" aria-label="HypeDrop, back to top">HYPE<span>DROP</span></a>
   <svg class="branches" viewBox="0 0 300 34" preserveAspectRatio="none" aria-hidden="true"><path d="M150 0 C150 18 50 14 50 34"/><path d="M150 0 V34"/><path d="M150 0 C150 18 250 14 250 34"/></svg>
-  <nav class="tbtns" aria-label="Sections"><a href="#hype">Hype score</a><a href="#screens">Screens</a><a class="live" href="screen.html">Live demo</a></nav>
+  <nav class="tbtns" aria-label="Sections"><a href="#hype">Hype score</a><a href="#screens">Screens</a><a class="live" href="/screen?sandbox=1">Try demo</a></nav>
 </header>
 
 <main>
@@ -109,7 +129,9 @@ body.inv .g{color:#0d0d0d;background:var(--g);padding:0 .08em}
       <div class="eyebrow">HACKSTAGE 2026<i class="tri"></i>Brand partnerships</div>
       <h1 class="d">Hype<span class="g">drop</span></h1>
       <p>We sell the seconds a crowd never forgets.</p>
-      <div class="ctas"><a class="btn p" href="screen.html">Open the live stage</a><a class="btn" href="bid.html">Bid from your phone</a></div>
+      <div class="ctas"><a class="btn p" href="/screen?sandbox=1">Try Interactive Demo</a><a class="btn" href="/bid">Join Live Room</a></div>
+      <p class="small" style="margin-top:14px">Solo judge sandbox — start a round yourself</p>
+      <p class="small">Simulated brands · Built at HACKSTAGE 2026</p>
       <div class="scrollcue">Scroll</div>
     </div>
   </section>
@@ -118,7 +140,7 @@ body.inv .g{color:#0d0d0d;background:var(--g);padding:0 .08em}
     <div class="txt reveal">
       <div class="num">01<i class="tri"></i>Hype score</div>
       <h2 class="d">The crowd peaks. We <span class="g">see it</span> coming.</h2>
-      <p>Sound, movement and phones in the air become one live Hype Score. It predicts the drop six seconds before it lands, so the auction closes right on the peak.</p>
+      <p>At Beach, Please! and NIBIRU, crowd movement, mobile signals and local FOH audio feed one live Hype Score. The stage operator uses the score to time a brand drop around a high-energy moment—not over an artist's ballad or tribute.</p>
     </div>
   </section>
 
@@ -128,7 +150,7 @@ body.inv .g{color:#0d0d0d;background:var(--g);padding:0 .08em}
     <div class="txt reveal">
       <div class="num">02<i class="tri"></i>The screens</div>
       <h2 class="d">Small ad. <span class="g">Big moment.</span></h2>
-      <p>No full-screen takeovers. The brand moment sits small in a corner of the LED screens, only for a few seconds on the drop, and takes the colours and style of each artist's visuals. The show stays the artist's.</p>
+      <p>Global sponsors and 100+ on-site vendors—from food courts to pop-ups—can turn a main-stage crowd lock into instant foot traffic. A 15-second drop uses just 4% of the LED wall, sends 37.5% of the winning bid to the artist, and leaves the artist's show in control.</p>
       <ul class="pts">
         <li><i class="tri"></i><span><b>Small</b> · a corner of the screen, never all of it</span></li>
         <li><i class="tri"></i><span><b>Blends in</b> · same colours and style as the artist's visuals</span></li>
@@ -142,8 +164,8 @@ body.inv .g{color:#0d0d0d;background:var(--g);padding:0 .08em}
     <div class="txt reveal">
       <div class="num">03<i class="tri"></i>Try it</div>
       <h2 class="d">Bid on the <span class="g">next drop</span>.</h2>
-      <p style="margin-bottom:26px">Scan the QR on the big screen, pick a brand and a screen, and fight for the peak with fake money.</p>
-      <div class="ctas" style="justify-content:flex-start"><a class="btn p" href="screen.html">Open the live stage</a><a class="btn" href="bid.html">Bid from your phone</a></div>
+      <p style="margin-bottom:26px"><strong>B2B only: brands and judges acting as brands.</strong> In the demo, choose a name, offer and screen corner, then bid with demo funds. Festival attendees never use HypeDrop: the crowd scans the stage QR directly, with no app needed.</p>
+      <div class="ctas" style="justify-content:flex-start"><a class="btn p" href="/screen?sandbox=1">Try Interactive Demo</a><a class="btn" href="/bid">Join Live Room</a></div>
     </div>
   </section>
 </main>
@@ -157,10 +179,13 @@ body.inv .g{color:#0d0d0d;background:var(--g);padding:0 .08em}
     <img src="brands/vidra.png" alt="Vidra Productions">
   </div>
 </section>
-<p class="foot">Built in 24 hours. Demo with fake money; partner logos shown for demonstration.</p>
+<p class="foot">Prototype only · fake money and demonstration logos. Age/B2B checks, restricted-ad review, sponsor clearance, payments and production legal controls are not implemented.</p>
+<div class="route-transition" id="routeTransition" aria-hidden="true"><div class="route-transition-mark">HYPE<span>DROP</span></div><div class="route-transition-line"></div></div>
 
 <script>
 {
+const demoPill = document.getElementById('demoPill');
+addEventListener('scroll', () => demoPill.classList.toggle('show', scrollY > innerHeight * .7), { passive: true });
 const cv = document.getElementById('fx'), ctx = cv.getContext('2d');
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const N = innerWidth < 700 ? 1600 : 3400;
@@ -233,8 +258,7 @@ const AUC = (() => {
   box(Math.floor(N * .006), .16, .25, -.09, -.05, -.79);
   const fr = Math.floor(N * .008); ln(fr, [-.7, .56, -1.05], [.7, .56, -1.05]); ln(fr, [-.7, -.06, -1.05], [.7, -.06, -1.05]); ln(fr, [-.7, -.06, -1.05], [-.7, .56, -1.05]); ln(fr, [.7, -.06, -1.05], [.7, .56, -1.05]);
   // HYPEDROP painted on the floor of the aisle (filled again once the display font has loaded)
-  const nTxt = Math.floor(N * .28), txtAt = pts.length;
-  for (let j = 0; j < nTxt; j++) pts.push([0, -.45, 0]);
+  const nTxt = 0, txtAt = pts.length;
   // paddles (blank) and the gavel move every frame
   const raisers = [1, 4, 8, 11, 13, 17, 20, 22], nPad = Math.floor(N * .1 / raisers.length);
   raisers.forEach((pi, n) => { for (let j = 0; j < nPad; j++) dyn.push({ t: 'pad', P: people[pi], ph: n * 1.7, part: j < nPad * .25 ? 'arm' : j < nPad * .4 ? 'stick' : 'disc', u: R(dyn.length * 7.1 + 3), a: R(dyn.length * 3.3 + 1) * Math.PI * 2, rr: Math.sqrt(R(dyn.length * 5.7 + 2)) }); });
@@ -256,7 +280,7 @@ const smooth = x => x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x);
 let GAVEL = 0, BID = 150;
 const GLYPHS = {};
 function buildGlyphs() {
-  '$0123456789,'.split('').forEach(ch => { const c = document.createElement('canvas'); c.width = 40; c.height = 56; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.font = '400 50px Anton, Impact, sans-serif'; g.textBaseline = 'middle'; const w = Math.ceil(g.measureText(ch).width) + 2; g.fillText(ch, 1, 30); const d = g.getImageData(0, 0, 40, 56).data, px = []; for (let y = 0; y < 56; y += 2) for (let x = 0; x < w; x += 2) if (d[(y * 40 + x) * 4 + 3] > 120) px.push([x / 56, y / 56]); GLYPHS[ch] = { px, w: w / 56 }; });
+  '0123456789,'.split('').forEach(ch => { const c = document.createElement('canvas'); c.width = 40; c.height = 56; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.font = '400 50px Anton, Impact, sans-serif'; g.textBaseline = 'middle'; const w = Math.ceil(g.measureText(ch).width) + 2; g.fillText(ch, 1, 30); const d = g.getImageData(0, 0, 40, 56).data, px = []; for (let y = 0; y < 56; y += 2) for (let x = 0; x < w; x += 2) if (d[(y * 40 + x) * 4 + 3] > 120) px.push([x / 56, y / 56]); GLYPHS[ch] = { px, w: w / 56 }; });
 }
 buildGlyphs();
 if (document.fonts) document.fonts.ready.then(buildGlyphs);
@@ -475,7 +499,7 @@ function frame(ms) {
     ctx.fillStyle = '#eaffe6';
     AUC.raisers.forEach(Rz => {
       if (Rz.r < .06 || !Rz.amt) return;
-      const pr = proj(Rz.hx, Rz.hy + .1, Rz.z), hpx = .085 * pr[3] * sc, str = '$' + Rz.amt.toLocaleString('en-US');
+      const pr = proj(Rz.hx, Rz.hy + .1, Rz.z), hpx = .085 * pr[3] * sc, str = Rz.amt.toLocaleString('en-US') + ' €';
       const tw = str.split('').reduce((a, ch) => a + (GLYPHS[ch] ? GLYPHS[ch].w : .4), 0) * hpx;
       let x = pr[0] - tw / 2; const y = pr[1] - hpx / 2, ds = Math.max(1.1, hpx / 15);
       ctx.globalAlpha = vis3 * smooth(Rz.r * 1.4);
@@ -503,6 +527,51 @@ requestAnimationFrame(frame);
 /* ---------- reveals + marquee ---------- */
 const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) e.target.classList.add('in'); }), { threshold: .25 });
 document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+const navLinks = [...document.querySelectorAll('.tbtns a[href^="#"]')];
+const arrivalTimers = new WeakMap();
+function flashSection(section) {
+  if (!section || !section.matches('.sec')) return;
+  const timer = arrivalTimers.get(section);
+  if (timer) clearTimeout(timer);
+  section.classList.remove('nav-arrival');
+  void section.offsetWidth;
+  section.classList.add('nav-arrival');
+  arrivalTimers.set(section, setTimeout(() => section.classList.remove('nav-arrival'), 1300));
+  navLinks.forEach(link => {
+    if (link.hash === '#' + section.id) link.setAttribute('aria-current', 'location');
+    else link.removeAttribute('aria-current');
+  });
+}
+function flashCurrentHash() {
+  const section = location.hash && document.getElementById(location.hash.slice(1));
+  if (section) setTimeout(() => flashSection(section), reduce ? 0 : 360);
+}
+window.addEventListener('hashchange', flashCurrentHash);
+window.addEventListener('pageshow', flashCurrentHash);
+if (location.hash) requestAnimationFrame(flashCurrentHash);
+let routePending = false;
+document.addEventListener('click', event => {
+  const link = event.target instanceof Element ? event.target.closest('a[href]') : null;
+  if (!link || link.target && link.target !== '_self' || link.hasAttribute('download') ||
+      event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  const destination = new URL(link.href, location.href);
+  if (destination.origin !== location.origin || destination.pathname === location.pathname && destination.search === location.search) {
+    const section = destination.hash && document.getElementById(destination.hash.slice(1));
+    if (section && section.matches('.sec')) {
+      if (destination.hash === location.hash) setTimeout(() => flashSection(section), reduce ? 0 : 360);
+    }
+    return;
+  }
+  event.preventDefault();
+  if (routePending) return;
+  routePending = true;
+  document.documentElement.classList.add('route-leaving');
+  // Vercel resolves clean URLs; static local servers need the actual HTML files.
+  const localStaticHost = /^(localhost|127\.|192\.168\.|10\.)/.test(location.hostname) || location.pathname.endsWith('.html');
+  if (localStaticHost && destination.pathname === '/screen') destination.pathname = '/screen.html';
+  if (localStaticHost && destination.pathname === '/bid') destination.pathname = '/bid.html';
+  setTimeout(() => location.assign(destination.href), reduce ? 0 : 500);
+});
 const words = ['Live', 'Drops', 'Brands', 'Artists', 'Fans', 'Screens', 'Hype'];
 const one = words.map(w => '<span class="d">' + w + '</span><i class="tri" style="border-top-width:14px;border-left-width:10px;border-right-width:10px"></i>').join('');
 document.getElementById('mq').innerHTML = one + one + one + one;

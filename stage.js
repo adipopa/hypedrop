@@ -1,183 +1,131 @@
-// HypeDrop stage view: an original, minimal night-stage drawing with 5 LED screens.
-// Slots: main = centre screen, side = the two screens next to the stage, outer = the two far screens.
-window.HD_SLOTS = [
-  { id: 'main',  name: 'Main screens',  line: 'The two big screens beside the stage. In every crowd video of the drop.', mult: 2, screens: ['L1', 'R1'] },
-  { id: 'outer', name: 'Outer screens', line: 'The far screens, seen from the back, the bars and the camping.',        mult: 1, screens: ['L2', 'R2'] }
-];
+// Dotted live stage for the phone page: the same green particle look as the landing page.
+// Truss, LED screens with a small brand slot in one corner, light beams, a DJ booth and a bobbing crowd.
+// Reads body[data-view] and body.winning to set the mood; everything else is decoration.
+(() => {
+const cv = document.getElementById('stage');
+if (!cv) return;
+const ctx = cv.getContext('2d');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const R = i => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
 
-HD.slot = id => HD_SLOTS.find(s => s.id === id) || HD_SLOTS[0];
+/* ---------- static structure, unit space, y up ---------- */
+const S = []; // [x, y, z, kind] kind: 0 structure, 1 led, 2 crowd floor
+let k = 1;
+const rect = (n, x0, x1, y0, y1, z, kind = 0) => { for (let j = 0; j < n; j++, k++) S.push([x0 + (x1 - x0) * R(k * 1.3), y0 + (y1 - y0) * R(k * 2.9), z, kind]); };
+const line = (n, p, q) => { for (let j = 0; j < n; j++, k++) { const t = R(k * 3.7); S.push([p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t, p[2] + (q[2] - p[2]) * t, 0]); } };
 
-HD.stage = function (host, opts) {
-  opts = opts || {};
-  const NS = 'http://www.w3.org/2000/svg';
-  const SCR = {
-    MAIN: { x: 600, y: 205, w: 400, h: 225, fs: 70, slot: 'deco' },
-    L1:   { x: 318, y: 248, w: 180, h: 112, fs: 34, slot: 'main' },
-    R1:   { x: 1102, y: 248, w: 180, h: 112, fs: 34, slot: 'main' },
-    L2:   { x: 110, y: 290, w: 128, h: 78,  fs: 24, slot: 'outer' },
-    R2:   { x: 1362, y: 290, w: 128, h: 78,  fs: 24, slot: 'outer' }
-  };
-  const P = 'hd' + Math.random().toString(36).slice(2, 7) + '-';
-  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const MAIN = [-.44, .44, -.06, .44, -.2]; // centre LED wall
+const SIDES = [[-.98, -.62, .0, .34, -.1], [.62, .98, .0, .34, -.1]];
+const SLOT = [MAIN[0] + (MAIN[1] - MAIN[0]) * .62, MAIN[1] - .04, MAIN[2] + .04, MAIN[2] + (MAIN[3] - MAIN[2]) * .36]; // the brand moment: a small corner
+rect(900, MAIN[0], MAIN[1], MAIN[2], MAIN[3], MAIN[4], 1);
+SIDES.forEach(s => rect(380, s[0], s[1], s[2], s[3], s[4], 1));
+// truss: two towers, a top bar and a roof that steps back
+[[[-.54, -.44, -.15], [-.54, .64, -.15]], [[.54, -.44, -.15], [.54, .64, -.15]],
+ [[-.62, .64, -.15], [.62, .64, -.15]], [[-.62, .64, -.15], [-.44, .74, -.3]], [[.62, .64, -.15], [.44, .74, -.3]], [[-.44, .74, -.3], [.44, .74, -.3]],
+ [[-.8, -.02, -.1], [-.8, -.44, -.1]], [[.8, -.02, -.1], [.8, -.44, -.1]]].forEach(([p, q]) => line(70, p, q));
+// line-array speakers hanging off the top bar
+rect(60, -.74, -.66, .36, .6, -.12); rect(60, .66, .74, .36, .6, -.12);
+// deck: front edge, back edge, front face
+line(200, [-1.05, -.44, .12], [1.05, -.44, .12]); line(140, [-.9, -.44, -.24], [.9, -.44, -.24]);
+rect(170, -1.05, 1.05, -.52, -.44, .12);
+// DJ booth + the artist behind it
+rect(90, -.15, .15, -.44, -.31, -.02); line(40, [-.17, -.3, -.02], [.17, -.3, -.02]);
+rect(55, -.05, .05, -.3, -.17, -.08);
+for (let j = 0; j < 45; j++, k++) { const a = R(k * 1.7) * Math.PI * 2, r = Math.sqrt(R(k * 2.3)) * .045; S.push([Math.cos(a) * r, -.12 + Math.sin(a) * r, -.08, 0]); }
 
-  let s = '<svg viewBox="0 0 1600 720" xmlns="' + NS + '" class="hd-stage" role="img" aria-label="Festival stage with five LED screens">';
-  s += '<defs>' +
-    '<linearGradient id="' + P + 'sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#050506"/><stop offset=".62" stop-color="#0a0f0a"/><stop offset="1" stop-color="#050506"/></linearGradient>' +
-    '<radialGradient id="' + P + 'haze" cx=".5" cy=".66" r=".5"><stop offset="0" stop-color="#2BFF1C" stop-opacity=".22"/><stop offset="1" stop-color="#2BFF1C" stop-opacity="0"/></radialGradient>' +
-    '<linearGradient id="' + P + 'beam" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#e9ffe6" stop-opacity=".34"/><stop offset="1" stop-color="#e9ffe6" stop-opacity="0"/></linearGradient>' +
-    '<linearGradient id="' + P + 'idle" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0d2a0b"/><stop offset="1" stop-color="#040a04"/></linearGradient>' +
-    HD_BRANDS.map(b => '<linearGradient id="' + P + 'g-' + b.id + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="' + b.c1 + '"/><stop offset="1" stop-color="' + b.c2 + '"/></linearGradient>').join('') +
-    '</defs>';
-  s += '<rect width="1600" height="720" fill="url(#' + P + 'sky)"/>';
-  s += '<ellipse cx="800" cy="470" rx="760" ry="230" fill="url(#' + P + 'haze)"/>';
-  // beams
-  [640, 720, 800, 880, 960].forEach((bx, i) => {
-    s += '<polygon class="beam" style="animation-delay:' + (-i * 1.7) + 's;transform-origin:' + bx + 'px 192px" points="' + bx + ',192 ' + (bx - 70 + i * 30) + ',-40 ' + (bx - 40 + i * 30) + ',-40" fill="url(#' + P + 'beam)"/>';
-  });
-  // roof + speakers + stage floor
-  s += '<polygon points="515,150 1085,150 1115,192 485,192" fill="#0e0e10"/>';
-  for (let x = 530; x <= 1070; x += 18) s += '<circle cx="' + x + '" cy="186" r="2.2" fill="#dfffda" opacity=".75"/>';
-  s += '<rect x="548" y="200" width="34" height="180" rx="4" fill="#0b0b0c"/><rect x="1018" y="200" width="34" height="180" rx="4" fill="#0b0b0c"/>';
-  s += '<rect x="470" y="432" width="660" height="40" fill="#0b0b0c"/><rect x="470" y="432" width="660" height="3" fill="#2BFF1C" opacity=".7"/>';
-  // poles for side screens
-  [['L1', 404], ['R1', 1188], ['L2', 172], ['R2', 1424]].forEach(([k, x]) => { const c = SCR[k]; s += '<rect x="' + (x - 3) + '" y="' + (c.y + c.h) + '" width="6" height="' + (470 - c.y - c.h) + '" fill="#121214"/>'; });
-  s += '<rect x="0" y="468" width="1600" height="6" fill="#0a0a0b"/>';
-  // screens
-  Object.entries(SCR).forEach(([k, c]) => {
-    const cx = c.x + c.w / 2, cy = c.y + c.h / 2;
-    s += '<g class="scr" data-k="' + k + '" data-slot="' + c.slot + '"' + (opts.interactive ? ' tabindex="0" role="button" aria-label="' + HD.slot(c.slot).name + '"' : '') + '>' +
-      '<rect x="' + (c.x - 6) + '" y="' + (c.y - 6) + '" width="' + (c.w + 12) + '" height="' + (c.h + 12) + '" rx="4" fill="#151518"/>' +
-      '<rect class="idle" x="' + c.x + '" y="' + c.y + '" width="' + c.w + '" height="' + c.h + '" fill="url(#' + P + 'idle)"/>' +
-      '<text class="art" x="' + cx + '" y="' + (cy + c.fs * .35) + '" text-anchor="middle" font-family="Anton,Impact,sans-serif" font-size="' + c.fs + '" fill="#2BFF1C" opacity=".85">HYPEDROP</text>' +
-      '<g class="ad" opacity="0"><rect class="adbg" x="' + c.x + '" y="' + c.y + '" width="' + c.w + '" height="' + c.h + '"/>' +
-      '<text class="adtx" x="' + cx + '" y="' + (cy + c.fs * .35) + '" text-anchor="middle" font-family="Anton,Impact,sans-serif" font-size="' + c.fs + '"></text></g>' +
-      '<rect class="sel" x="' + (c.x - 10) + '" y="' + (c.y - 10) + '" width="' + (c.w + 20) + '" height="' + (c.h + 20) + '" rx="6" fill="none" stroke="#2BFF1C" stroke-width="4"/>' +
-      '<g class="lab" opacity="0" transform="translate(' + cx + ' ' + (c.y - 26) + ')"><rect class="labbg" x="-60" y="-22" width="120" height="34" rx="17" fill="#0d0d0d" stroke="rgba(255,255,255,.18)"/>' +
-      '<text class="labtx" x="0" y="1" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-weight="700" font-size="17" fill="#f2f2f2"></text></g>' +
-      '</g>';
-  });
-  // crowd: three rows, nearer rows larger and darker, with phone lights
-  [[505, 9, 11, '#0a0b0a'], [555, 13, 16, '#070807'], [625, 19, 24, '#040404']].forEach(([y, r, step, col], row) => {
-    for (let x = -10; x < 1620; x += step + rnd() * step * .6) {
-      const yy = y + rnd() * 10, rr = r * (.85 + rnd() * .3);
-      s += '<circle cx="' + x + '" cy="' + yy + '" r="' + rr + '" fill="' + col + '"/><rect x="' + (x - rr * 1.3) + '" y="' + (yy + rr * .7) + '" width="' + rr * 2.6 + '" height="' + (720 - yy) + '" rx="' + rr + '" fill="' + col + '"/>';
-      if (rnd() < .16) {
-        const ax = x + (rnd() < .5 ? -1 : 1) * rr * 1.1, ay = yy - rr * 2.6;
-        s += '<line x1="' + x + '" y1="' + (yy + rr) + '" x2="' + ax + '" y2="' + ay + '" stroke="' + col + '" stroke-width="' + rr * .55 + '" stroke-linecap="round"/>';
-        s += '<rect class="ph" style="animation-delay:' + (-rnd() * 4).toFixed(2) + 's" x="' + (ax - rr * .32) + '" y="' + (ay - rr * .9) + '" width="' + rr * .64 + '" height="' + rr * 1.05 + '" rx="2" fill="#f4fff2"/>';
-      }
+/* ---------- moving parts ---------- */
+const BEAMS = Array.from({ length: 10 }, (_, i) => ({ x: -.5 + i * (1 / 9), base: (i - 4.5) * .09, ph: i * 1.3, n: 34 }));
+// crowd, seen from behind: head + shoulders, three loose rows; a few phones in the air
+const PICTO = (() => {
+  const c = document.createElement('canvas'); c.width = 40; c.height = 56; const g = c.getContext('2d'); g.fillStyle = '#fff';
+  g.beginPath(); g.arc(20, 10, 8.5, 0, 7); g.fill();
+  g.beginPath(); g.moveTo(4, 56); g.lineTo(4, 33); g.quadraticCurveTo(4, 21, 17, 21); g.lineTo(23, 21); g.quadraticCurveTo(36, 21, 36, 33); g.lineTo(36, 56); g.closePath(); g.fill();
+  const d = g.getImageData(0, 0, 40, 56).data, px = [];
+  for (let y = 0; y < 56; y++) for (let x = 0; x < 40; x++) if (d[(y * 40 + x) * 4 + 3] > 128) px.push([x / 40, y / 56]);
+  return px;
+})();
+const PEOPLE = [];
+[[.62, 11, -.6], [.46, 10, -.6], [.3, 9, -.6]].forEach(([z, n, y], r) => {
+  for (let i = 0; i < n; i++) { const span = 2.2 - r * .12, x = -span / 2 + span * (i + .5) / n + (R(r * 17 + i) - .5) * .08;
+    PEOPLE.push({ x, y: y + r * .03, z, s: .15 - r * .01, ph: R(r * 31 + i * 7) * 6.28, phone: R(r * 13 + i * 3) > .72 }); }
+});
+const PER = 48;
+PEOPLE.reverse(); // back rows first so the front row draws on top
+
+/* ---------- particles ease in from a loose cloud, like the landing morph ---------- */
+const TOTAL = S.length + BEAMS.reduce((a, b) => a + b.n, 0) + PEOPLE.length * PER;
+const P = Array.from({ length: TOTAL }, (_, i) => [(R(i * 1.9) - .5) * 3, (R(i * 2.7) - .5) * 3, (R(i * 3.5) - .5) * 2]);
+const T = Array.from({ length: TOTAL }, () => [0, 0, 0]);
+const A = new Float32Array(TOTAL), KIND = new Uint8Array(TOTAL);
+
+let W = 0, H = 0, dpr = 1;
+function size() { dpr = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; }
+size(); addEventListener('resize', size);
+
+let stageBottom = 0, slotLit = 0, ink = [43, 255, 28], inkTo = [43, 255, 28];
+function frame(ms) {
+  const t = reduce ? 2 : ms / 1000;
+  const view = document.body.dataset.view || 'join';
+  const won = view === 'won', winning = !won && document.body.classList.contains('winning');
+  inkTo = won ? [13, 13, 13] : [43, 255, 28];
+  const inkEase = reduce ? 1 : (won ? .25 : .08);
+  for (let c = 0; c < 3; c++) ink[c] += (inkTo[c] - ink[c]) * inkEase;
+  slotLit += ((won || winning ? 1 : 0) - slotLit) * .06;
+
+  /* targets */
+  let n = 0;
+  for (const s of S) {
+    const o = T[n]; o[0] = s[0]; o[1] = s[1]; o[2] = s[2]; KIND[n] = s[3];
+    let al = .55;
+    if (s[3] === 1) {
+      const inSlot = s[0] > SLOT[0] && s[0] < SLOT[1] && s[1] > SLOT[2] && s[1] < SLOT[3] && s[2] === MAIN[4];
+      const wave = .25 + .75 * (.5 + .5 * Math.sin(s[0] * 11 + s[1] * 7 - t * 2.4));
+      al = inSlot ? .1 + .9 * slotLit * (.75 + .25 * Math.sin(t * 6)) : wave;
     }
-  });
-  s += '</svg>';
-  host.innerHTML = s;
-  const svg = host.querySelector('svg');
-  const groups = k => [...svg.querySelectorAll('.scr' + (k ? '[data-slot="' + k + '"]' : ''))];
-
-  if (opts.interactive) {
-    const pick = g => { if (opts.onPick) opts.onPick(g.dataset.slot); };
-    groups().forEach(g => {
-      g.addEventListener('click', () => pick(g));
-      g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(g); } });
-      g.addEventListener('pointerenter', () => groups(g.dataset.slot).forEach(x => x.classList.add('hov')));
-      g.addEventListener('pointerleave', () => groups(g.dataset.slot).forEach(x => x.classList.remove('hov')));
-    });
+    A[n++] = al;
   }
-
-  return {
-    svg,
-    select(slot) { groups().forEach(g => g.classList.toggle('on', g.dataset.slot === slot)); },
-    artist(name) { svg.querySelectorAll('.art').forEach(t => t.textContent = name); },
-    ad(slot, brandId) {
-      groups(slot).forEach(g => {
-        const a = g.querySelector('.ad');
-        if (!brandId) { a.classList.remove('show'); a.setAttribute('opacity', '0'); return; }
-        const b = HD.brand(brandId);
-        g.querySelector('.adbg').setAttribute('fill', 'url(#' + P + 'g-' + b.id + ')');
-        const t = g.querySelector('.adtx'); t.textContent = b.name; t.setAttribute('fill', b.ink);
-        a.setAttribute('opacity', '1'); a.classList.remove('show'); void a.getBoundingClientRect(); a.classList.add('show');
-      });
-    },
-    clearAds() { groups().forEach(g => { const a = g.querySelector('.ad'); a.setAttribute('opacity', '0'); a.classList.remove('show'); }); },
-    label(slot, text) {
-      groups(slot).forEach(g => {
-        const l = g.querySelector('.lab');
-        if (!text) { l.setAttribute('opacity', '0'); return; }
-        const t = g.querySelector('.labtx'); t.textContent = text;
-        const w = Math.max(90, text.length * 9.6 + 30);
-        const bg = g.querySelector('.labbg'); bg.setAttribute('x', -w / 2); bg.setAttribute('width', w);
-        l.setAttribute('opacity', '1');
-      });
-    }
-  };
-};
-
-// Footage version: the real wide shot (stage.mp4) with the four LED screens mapped as tappable areas.
-HD.stageVideo = function (host, opts) {
-  opts = opts || {};
-  const P = 'hv' + Math.random().toString(36).slice(2, 7) + '-';
-  const SCR = {
-    L2: { x: 39,  y: 236, w: 76, h: 72, slot: 'outer' },
-    L1: { x: 349, y: 206, w: 96, h: 95, slot: 'main' },
-    R1: { x: 888, y: 212, w: 88, h: 92, slot: 'main' },
-    R2: { x: 1187, y: 248, w: 65, h: 68, slot: 'outer' }
-  };
-  let s = '<div class="hd-vstage"><video src="' + (opts.src || 'stage.mp4') + '" poster="' + (opts.poster || 'stage-poster.jpg') + '" muted loop playsinline autoplay preload="auto"></video>';
-  s += '<svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Live stage with four LED screens"><defs>' +
-    HD_BRANDS.map(b => '<linearGradient id="' + P + 'g-' + b.id + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="' + b.c1 + '"/><stop offset="1" stop-color="' + b.c2 + '"/></linearGradient>').join('') + '</defs>';
-  Object.entries(SCR).forEach(([k, c]) => {
-    const cx = c.x + c.w / 2, cy = c.y + c.h / 2, pad = 9, L = 14;
-    const x0 = c.x - pad, y0 = c.y - pad, x1 = c.x + c.w + pad, y1 = c.y + c.h + pad;
-    const br = 'M' + x0 + ' ' + (y0 + L) + 'V' + y0 + 'H' + (x0 + L) + 'M' + (x1 - L) + ' ' + y0 + 'H' + x1 + 'V' + (y0 + L) +
-      'M' + x1 + ' ' + (y1 - L) + 'V' + y1 + 'H' + (x1 - L) + 'M' + (x0 + L) + ' ' + y1 + 'H' + x0 + 'V' + (y1 - L);
-    s += '<g class="scr" data-k="' + k + '" data-slot="' + c.slot + '"' + (opts.interactive ? ' tabindex="0" role="button" aria-label="' + HD.slot(c.slot).name + '"' : '') + '>' +
-      '<rect x="' + (c.x - 34) + '" y="' + (c.y - 34) + '" width="' + (c.w + 68) + '" height="' + (c.h + 68) + '" fill="transparent"/>' +
-      '<g class="ad" opacity="0"><rect class="adbg" x="' + c.x + '" y="' + c.y + '" width="' + c.w + '" height="' + c.h + '"/>' +
-      '<image class="adimg" x="' + (c.x + c.w * .12) + '" y="' + (c.y + c.h * .12) + '" width="' + (c.w * .76) + '" height="' + (c.h * .76) + '" preserveAspectRatio="xMidYMid meet"/>' +
-      '<text class="adtx" x="' + cx + '" y="' + (cy + c.h * .1) + '" text-anchor="middle" font-family="Anton,Impact,sans-serif" font-size="' + Math.round(c.h * .3) + '" textLength="' + Math.round(c.w * .84) + '" lengthAdjust="spacingAndGlyphs"></text></g>' +
-      '<path class="sel" d="' + br + '" fill="none" stroke="#2BFF1C" stroke-width="3" stroke-linecap="round"/>' +
-      '<g class="lab" opacity="0" transform="translate(' + cx + ' ' + (c.y - 30) + ')"><rect class="labbg" x="-50" y="-17" width="100" height="28" rx="14" fill="rgba(13,13,13,.85)" stroke="rgba(255,255,255,.18)"/>' +
-      '<text class="labtx" x="0" y="2" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-weight="700" font-size="14" fill="#f2f2f2"></text></g>' +
-      '</g>';
-  });
-  s += '</svg></div>';
-  host.innerHTML = s;
-  const wrap = host.firstChild, svg = wrap.querySelector('svg'), vid = wrap.querySelector('video');
-  vid.play && vid.play().catch(() => {});
-  const groups = k => [...svg.querySelectorAll('.scr' + (k ? '[data-slot="' + k + '"]' : ''))];
-  if (opts.interactive) {
-    groups().forEach(g => {
-      g.addEventListener('click', () => opts.onPick && opts.onPick(g.dataset.slot));
-      g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); opts.onPick && opts.onPick(g.dataset.slot); } });
-      g.addEventListener('pointerenter', () => groups(g.dataset.slot).forEach(x => x.classList.add('hov')));
-      g.addEventListener('pointerleave', () => groups(g.dataset.slot).forEach(x => x.classList.remove('hov')));
-    });
+  for (const b of BEAMS) {
+    const ang = b.base + Math.sin(t * .5 + b.ph) * .22, ca = Math.sin(ang), cy = Math.cos(ang);
+    for (let j = 0; j < b.n; j++) { const u = (j + .5) / b.n, o = T[n]; o[0] = b.x + ca * u * 1.1; o[1] = .74 + cy * u * 1.1; o[2] = -.32; KIND[n] = 0; A[n++] = (1 - u) * .5; }
   }
-  return {
-    svg, video: vid,
-    select(slot) { groups().forEach(g => g.classList.toggle('on', g.dataset.slot === slot)); },
-    artist() {},
-    ad(slot, brandId) {
-      groups(slot).forEach(g => {
-        const a = g.querySelector('.ad');
-        if (!brandId) { a.setAttribute('opacity', '0'); a.classList.remove('show'); return; }
-        const b = HD.brand(brandId);
-        g.querySelector('.adbg').setAttribute('fill', b.bg || ('url(#' + P + 'g-' + b.id + ')'));
-        const t = g.querySelector('.adtx'), im = g.querySelector('.adimg');
-        if (b.logo) { im.setAttribute('href', b.logo); t.textContent = ''; }
-        else { im.removeAttribute('href'); t.textContent = b.name; t.setAttribute('fill', b.ink); }
-        a.setAttribute('opacity', '1'); a.classList.remove('show'); void a.getBoundingClientRect(); a.classList.add('show');
-      });
-    },
-    clearAds() { groups().forEach(g => { const a = g.querySelector('.ad'); a.setAttribute('opacity', '0'); a.classList.remove('show'); }); },
-    label(slot, text) {
-      groups(slot).forEach(g => {
-        const l = g.querySelector('.lab');
-        if (!text) { l.setAttribute('opacity', '0'); return; }
-        g.querySelector('.labtx').textContent = text;
-        const w = Math.max(70, text.length * 8 + 24), bg = g.querySelector('.labbg');
-        bg.setAttribute('x', -w / 2); bg.setAttribute('width', w);
-        l.setAttribute('opacity', '1');
-      });
+  const beat = t * 2.1 * Math.PI; // ~126 bpm
+  PEOPLE.forEach((p, pi) => {
+    const hop = Math.max(0, Math.sin(beat + p.ph)) * .025;
+    for (let j = 0; j < PER; j++) {
+      const o = T[n], q = PICTO[Math.floor(R(pi * 97 + j * 1.9) * PICTO.length)];
+      if (p.phone && j >= PER - 5) { // arm up + phone light
+        const u = (j - (PER - 5)) / 4; o[0] = p.x + .05; o[1] = p.y + hop + u * .12; o[2] = p.z;
+        A[n] = j === PER - 1 ? .6 + .4 * Math.sin(t * 3 + pi) : .45;
+      } else { o[0] = p.x + (q[0] - .5) * p.s * .7; o[1] = p.y + hop - q[1] * p.s; o[2] = p.z; A[n] = .5; }
+      KIND[n++] = 2;
     }
-  };
-};
+  });
+
+  /* draw */
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
+  const sc = Math.min(W * .45, H * .2, 240), cx = W / 2, cy = Math.max(84, H * .06) + sc * .95;
+  const ry = Math.sin(t * .3) * .14, rx = .1, cyr = Math.cos(ry), syr = Math.sin(ry), cxr = Math.cos(rx), sxr = Math.sin(rx);
+  const proj = (x, y, z) => { const xr = x * cyr + z * syr, zr = -x * syr + z * cyr, y2 = y * cxr - zr * sxr, z2 = y * sxr + zr * cxr, f = 2.6 / (2.6 - z2 * .9); return [cx + xr * f * sc, cy - y2 * f * sc, f]; };
+  const lerp = reduce ? 1 : .09;
+  ctx.fillStyle = `rgb(${ink[0] | 0},${ink[1] | 0},${ink[2] | 0})`;
+  let low = 0;
+  for (let i = 0; i < TOTAL; i++) {
+    const p = P[i], q = T[i];
+    p[0] += (q[0] - p[0]) * lerp; p[1] += (q[1] - p[1]) * lerp; p[2] += (q[2] - p[2]) * lerp;
+    const [sx, sy, f] = proj(p[0], p[1], p[2]), s = (.8 + f * .75) * Math.max(.8, sc / 190);
+    ctx.globalAlpha = A[i] * (won ? .55 : 1);
+    ctx.fillRect(sx, sy, s, s);
+    if (KIND[i] === 2 && sy > low) low = sy;
+  }
+  // tell the page where the drawing ends so the words start right under the crowd
+  if (Math.abs(low - stageBottom) > 6) { stageBottom = low; document.documentElement.style.setProperty('--stage-bottom', Math.round(low) + 'px'); }
+  // dotted frame around the brand slot: the thing being auctioned
+  const a = proj(SLOT[0], SLOT[3], MAIN[4]), b = proj(SLOT[1], SLOT[2], MAIN[4]), step = 4;
+  ctx.globalAlpha = won ? .7 : .5 + .4 * (.5 + .5 * Math.sin(t * 2.2));
+  for (let x = a[0]; x <= b[0]; x += step) { ctx.fillRect(x, a[1], 1.4, 1.4); ctx.fillRect(x, b[1], 1.4, 1.4); }
+  for (let y = a[1]; y <= b[1]; y += step) { ctx.fillRect(a[0], y, 1.4, 1.4); ctx.fillRect(b[0], y, 1.4, 1.4); }
+  ctx.globalAlpha = 1;
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+})();

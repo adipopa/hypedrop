@@ -17,6 +17,26 @@ const line = (n, p, q) => { for (let j = 0; j < n; j++, k++) { const t = R(k * 3
 const MAIN = [-.44, .44, -.06, .44, -.2];          // centre LED wall
 const SIDES = [[-.98, -.62, .0, .34, -.1], [.62, .98, .0, .34, -.1]];
 const SLOT = [MAIN[0] + (MAIN[1] - MAIN[0]) * .62, MAIN[1] - .04, MAIN[2] + .04, MAIN[2] + (MAIN[3] - MAIN[2]) * .36]; // the brand moment: a small corner
+const SIDE_SLOTS = SIDES.map(([x0, x1, y0, y1, z]) => [x0 + (x1 - x0) * .18, x0 + (x1 - x0) * .82, y0 + (y1 - y0) * .18, y0 + (y1 - y0) * .58, z]);
+const nameCache = new Map();
+function nameDots(name) {
+  if (nameCache.has(name)) return nameCache.get(name);
+  const size = 120, font = '400 ' + size + 'px Anton, Impact, sans-serif', canvas = document.createElement('canvas');
+  let g = canvas.getContext('2d');
+  g.font = font;
+  canvas.width = Math.ceil(g.measureText(name).width) + 16;
+  canvas.height = Math.round(size * 1.2);
+  g = canvas.getContext('2d');
+  g.font = font; g.fillStyle = '#fff'; g.textBaseline = 'middle'; g.fillText(name, 8, canvas.height / 2);
+  const pixels = g.getImageData(0, 0, canvas.width, canvas.height).data, points = [], stride = 5;
+  for (let y = 0; y < canvas.height; y += stride) for (let x = 0; x < canvas.width; x += stride) {
+    if (pixels[(y * canvas.width + x) * 4 + 3] > 110) points.push([x / canvas.width, y / canvas.height]);
+  }
+  const dots = { points, aspect: canvas.width / canvas.height };
+  nameCache.set(name, dots);
+  return dots;
+}
+if (document.fonts) document.fonts.ready.then(() => nameCache.clear());
 rect(900, MAIN[0], MAIN[1], MAIN[2], MAIN[3], MAIN[4], 1);
 SIDES.forEach(s => rect(380, s[0], s[1], s[2], s[3], s[4], 1));
 // truss: two towers, a top bar and a roof that steps back
@@ -67,7 +87,7 @@ function frame(ms) {
   const t = reduce ? 2 : ms / 1000;
   const view = document.body.dataset.view || 'join';
   const won = view === 'won', winning = document.body.classList.contains('winning');
-  inkTo = won ? [13, 13, 13] : [43, 255, 28];
+  inkTo = [43, 255, 28];
   for (let c = 0; c < 3; c++) ink[c] += (inkTo[c] - ink[c]) * .08;
   slotLit += ((won || winning ? 1 : 0) - slotLit) * .06;
 
@@ -102,7 +122,9 @@ function frame(ms) {
 
   /* draw */
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
-  const sc = Math.min(W * .45, H * .2, 240), cx = W / 2, cy = Math.max(84, H * .06) + sc * .95;
+  const wideWon = won && W >= 900;
+  const sc = wideWon ? Math.min(W * .25, H * .34, 420) : Math.min(W * .45, H * .2, 240);
+  const cx = wideWon ? W * .28 : W / 2, cy = wideWon ? H * .06 + sc * .95 : Math.max(84, H * .06) + sc * .95;
   const ry = Math.sin(t * .3) * .14, rx = .1, cyr = Math.cos(ry), syr = Math.sin(ry), cxr = Math.cos(rx), sxr = Math.sin(rx);
   const proj = (x, y, z) => { const xr = x * cyr + z * syr, zr = -x * syr + z * cyr, y2 = y * cxr - zr * sxr, z2 = y * sxr + zr * cxr, f = 2.6 / (2.6 - z2 * .9); return [cx + xr * f * sc, cy - y2 * f * sc, f]; };
   const lerp = reduce ? 1 : .09;
@@ -112,7 +134,7 @@ function frame(ms) {
     const p = P[i], q = T[i];
     p[0] += (q[0] - p[0]) * lerp; p[1] += (q[1] - p[1]) * lerp; p[2] += (q[2] - p[2]) * lerp;
     const [sx, sy, f] = proj(p[0], p[1], p[2]), s = (.8 + f * .75) * Math.max(.8, sc / 190);
-    ctx.globalAlpha = A[i] * (won ? .55 : 1);
+    ctx.globalAlpha = A[i] * (won ? .85 : 1);
     ctx.fillRect(sx, sy, s, s);
     if (KIND[i] === 2 && sy > low) low = sy;
   }
@@ -120,10 +142,26 @@ function frame(ms) {
   if (Math.abs(low - stageBottom) > 6) { stageBottom = low; document.documentElement.style.setProperty('--stage-bottom', Math.round(low) + 'px'); }
   // dotted frame around the brand slot: the thing being auctioned
   const a = proj(SLOT[0], SLOT[3], MAIN[4]), b = proj(SLOT[1], SLOT[2], MAIN[4]), step = 4;
-  ctx.globalAlpha = won ? .7 : .5 + .4 * (.5 + .5 * Math.sin(t * 2.2));
+  ctx.globalAlpha = won ? 1 : .5 + .4 * (.5 + .5 * Math.sin(t * 2.2));
   for (let x = a[0]; x <= b[0]; x += step) { ctx.fillRect(x, a[1], 1.4, 1.4); ctx.fillRect(x, b[1], 1.4, 1.4); }
   for (let y = a[1]; y <= b[1]; y += step) { ctx.fillRect(a[0], y, 1.4, 1.4); ctx.fillRect(b[0], y, 1.4, 1.4); }
   ctx.globalAlpha = 1;
+  const winner = (document.body.dataset.winner || '').trim().toUpperCase();
+  if (winner) {
+    const dots = nameDots(winner);
+    ctx.fillStyle = '#c9ffc2';
+    for (const slot of SIDE_SLOTS) {
+      const topLeft = proj(slot[0], slot[3], slot[4]), bottomRight = proj(slot[1], slot[2], slot[4]);
+      const x = Math.min(topLeft[0], bottomRight[0]), y = Math.min(topLeft[1], bottomRight[1]);
+      const width = Math.abs(bottomRight[0] - topLeft[0]) * .9, height = Math.abs(bottomRight[1] - topLeft[1]) * .9;
+      let textWidth = width, textHeight = textWidth / dots.aspect;
+      if (textHeight > height) { textHeight = height; textWidth = textHeight * dots.aspect; }
+      const textX = x + (Math.abs(bottomRight[0] - topLeft[0]) - textWidth) / 2;
+      const textY = y + (Math.abs(bottomRight[1] - topLeft[1]) - textHeight) / 2;
+      const dotSize = Math.max(1, textWidth / 48);
+      for (const point of dots.points) ctx.fillRect(textX + point[0] * textWidth, textY + point[1] * textHeight, dotSize, dotSize);
+    }
+  }
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);

@@ -9,6 +9,15 @@ const ctx = cv.getContext('2d');
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const R = i => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
 const N = 3400, GREEN = '#2BFF1C', LIT = '#c9ffc2';
+const PALETTE = ['#2BFF1C', '#16E0FF', '#FFB547'];
+const hexRgb = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
+const rgbHex = rgb => '#' + rgb.map(v => Math.round(v).toString(16).padStart(2, '0')).join('');
+function paletteColor(seconds) {
+  const phase = ((seconds / 4) % PALETTE.length + PALETTE.length) % PALETTE.length;
+  const index = Math.floor(phase), blend = phase - index;
+  const from = hexRgb(PALETTE[index]), to = hexRgb(PALETTE[(index + 1) % PALETTE.length]);
+  return rgbHex(from.map((v, i) => v + (to[i] - v) * blend));
+}
 
 /* ---------- geometry: the landing page's "The screens" scene, unit space, y up ---------- */
 const rect = (a, n, x0, x1, y0, y1, z) => { for (let k = 0; k < n; k++) a.push([x0 + (x1 - x0) * R(a.length * 3.1), y0 + (y1 - y0) * R(a.length * 7.7), z]); };
@@ -48,10 +57,15 @@ let W = 0, H = 0, dpr = 1;
 function size() { dpr = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; }
 size(); addEventListener('resize', size);
 
-let lit = 0, dim = 0;
+let lit = 0, dim = 0, lastPaletteUpdate = 0;
 function frame(ms) {
   const t = reduce ? 0 : ms / 1000;
   const view = document.body.dataset.view || 'lobby';
+  const stageColor = view === 'sold' ? paletteColor(t) : GREEN;
+  if (view === 'sold' && ms - lastPaletteUpdate > 100) {
+    document.documentElement.style.setProperty('--stage-palette', stageColor);
+    lastPaletteUpdate = ms;
+  }
   lit += ((view === 'sold' ? 1 : 0) - lit) * (reduce ? 1 : .05);
   dim += ((view === 'unsold' ? 1 : 0) - dim) * (reduce ? 1 : .05);
 
@@ -70,7 +84,7 @@ function frame(ms) {
   const k = reduce ? 1 : .09, grow = Math.max(1, sc / 360);
 
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
-  ctx.fillStyle = GREEN;
+  ctx.fillStyle = stageColor;
   for (let i = 0; i < N; i++) {
     const p = P[i], q = T[i];
     p[0] += (q[0] - p[0]) * k; p[1] += (q[1] - p[1]) * k; p[2] += (q[2] - p[2]) * k;
@@ -92,7 +106,7 @@ function frame(ms) {
   for (const q of INSETS) {
     const a = proj(q[0], q[3], q[4]), b = proj(q[1], q[2], q[4]);
     const x0 = a[0], y0 = a[1], w = b[0] - a[0], h = b[1] - a[1], step = 4 * grow, d = 1.4 * grow;
-    ctx.fillStyle = GREEN;
+    ctx.fillStyle = stageColor;
     ctx.globalAlpha = lit * .95 + (1 - lit) * (1 - dim * .6) * (.35 + .4 * (.5 + .5 * Math.sin(t * 2.2)));
     for (let x = x0; x <= x0 + w; x += step) { ctx.fillRect(x, y0, d, d); ctx.fillRect(x, y0 + h, d, d); }
     for (let y = y0; y <= y0 + h; y += step) { ctx.fillRect(x0, y, d, d); ctx.fillRect(x0 + w, y, d, d); }

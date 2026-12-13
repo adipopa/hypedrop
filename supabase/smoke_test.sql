@@ -27,6 +27,8 @@ begin
   begin perform place_bid(ta, 500); raise exception 'expected AUCTION_NOT_OPEN'; exception when others then assert sqlerrm = 'AUCTION_NOT_OPEN', sqlerrm; end;
   begin perform start_auction('wrong-key'); raise exception 'expected BAD_KEY'; exception when others then assert sqlerrm = 'BAD_KEY', sqlerrm; end;
   perform start_auction(k);
+  assert (select duration_s = 30 from auction where id = 1), 'auction duration should be 30 seconds';
+  assert (select ends_at = started_at + interval '30 seconds' from auction where id = 1), 'auction should end 30 seconds after it starts';
   begin perform start_auction(k); raise exception 'expected AUCTION_NOT_LOBBY'; exception when others then assert sqlerrm = 'AUCTION_NOT_LOBBY', sqlerrm; end;
 
   -- bidding rules
