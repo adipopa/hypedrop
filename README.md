@@ -1,5 +1,7 @@
 # HypeDrop — We sell the seconds a crowd never forgets
 
+www.hypedrop.online
+
 > **Brand Partnerships Track · HACKSTAGE 2026, Bucharest**  
 > **Repo & Commit:** [`adipopa/hypedrop`](https://github.com/adipopa/hypedrop) · `413cc56260c2fab8e509f909f91fcf205fbe66a0` (`actual-version-413cc`)
 
@@ -16,11 +18,21 @@
 
 ---
 
+## Automated Moment & Exposure Engine
+
+HypeDrop continuously reads the live energy of a performance to spot high-attention windows and trigger sponsor takeovers when visual exposure is at its peak:
+
+- **Peak Window Detection:** Live audio and stage-momentum signals identify rising tension ahead of major drops, opening a bidding round right as crowd anticipation builds.
+- **Exposure Optimization:** The engine weighs crowd engagement, camera visibility, and artist preferences—unlocking slots only during approved moments when phones are up and screen sightlines are clearest.
+- **Synchronized LED Drop:** As soon as the auction closes on the climax of the track, the winning business's creative, promo code, or QR code fires across the selected stage screens at maximum visibility.
+
+---
+
 ## How the App Works (`413cc56`)
 
 - **`/index.html`:** Landing page introducing HypeDrop with interactive stage particle visuals.
 - **`/screen.html` (`/screen`):** Main festival stage LED display. Shows the join QR code in the lobby, live bidding leaderboard during the round, and the winning business takeover once the timer closes.
-- **`/bid.html` (`/bid`):** Mobile bidding interface for businesses. Businesses scan the stage QR code, enter their brand name, and place live bids in `10 €` increments (with automatic 10-second anti-snipe timer extensions).
+- **`/bid.html` (`/bid`):** Mobile bidding interface for businesses. Businesses scan the stage QR code, enter their brand name, and place live bids in `10 €` increments (with automatic anti-snipe timer extensions).
 
 ---
 
@@ -51,3 +63,4 @@
 
 - **Architecture:** Static HTML, CSS, and browser ES modules (`js/`, `stage.js`, `stagecam.js`), HTML5 Canvas 2D visuals, `qrcodejs`, Google Fonts (*Anton*, *Inter*), and Supabase Postgres + Realtime (`SECURITY DEFINER` RPCs).
 - **Tooling & Media:** Local stage footage (`stage.mp4`, `stage-poster.jpg`, `cams/`), partner brand logos (`brands/`), and AI-assisted code/review via VS Code Copilot SDK.
+- **Prototype Scope:** In this baseline build, moment triggers rely on deterministic and operator-controlled timing rather than an external AI inference service, and the app does not process real payments, B2B KYC, or legal sponsor clearance.
