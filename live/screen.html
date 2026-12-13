@@ -4,6 +4,24 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>HypeDrop live auction</title>
+<meta name="description" content="HypeDrop live presenter view for the crowd Hype Score and festival screen auction.">
+<meta property="og:title" content="HypeDrop - Live stage auction">
+<meta property="og:description" content="Watch the Hype Score, start the drop auction, and place a brand moment in a stage-screen corner.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://www.hypedrop.online/screen">
+<meta property="og:image" content="https://www.hypedrop.online/stage-poster.jpg">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="shortcut icon" href="/favicon.svg" type="image/svg+xml">
+<script>
+{
+  const url = new URL(location.href);
+  window.HD_PRESENTER_SESSION_CHECK = url.searchParams.has('key');
+  if (url.searchParams.has('key')) {
+    url.searchParams.delete('key');
+    history.replaceState(history.state, '', url.pathname + url.search + url.hash);
+  }
+}
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
@@ -20,19 +38,25 @@ body[data-view=live] #stage{opacity:.18}
 body[data-view=sold] #stage{opacity:1}
 body[data-view=unsold] #stage{opacity:.6}
 .shade{position:fixed;inset:0;z-index:1;background:transparent;transition:background 1.2s}
-body[data-view=sold] .shade,body[data-view=unsold] .shade{background:linear-gradient(180deg,rgba(5,5,6,0) 45%,rgba(5,5,6,.9) 80%)}
+body[data-view=unsold] .shade{background:linear-gradient(180deg,rgba(5,5,6,0) 45%,rgba(5,5,6,.9) 80%)}
 
 /* corner chips */
-.chips{position:fixed;top:2.2vh;right:2.2vw;z-index:10;display:flex;gap:10px}
+.chips{position:fixed;top:2.2vh;right:2.2vw;z-index:10;display:flex;gap:8px;align-items:center}
 .chips .chip{font-size:clamp(11px,1.2vh,16px);padding:.6em 1em;background:rgba(20,20,22,.85)}
-.brandmark{position:fixed;top:2vh;left:2.4vw;z-index:10;font-family:Anton,Impact,sans-serif;font-size:4.2vh;letter-spacing:.01em}
+.venue-switch{display:flex;align-items:center;gap:7px;padding:5px 8px 5px 11px;border:1px solid rgba(255,255,255,.14);border-radius:999px;background:rgba(20,20,22,.92);color:var(--body);font:700 clamp(10px,1.1vh,14px) Inter,sans-serif}
+.venue-switch span{white-space:nowrap}
+.venue-switch select{max-width:min(270px,24vw);border:0;border-radius:999px;background:transparent;color:var(--ink);font:inherit;font-weight:700;outline:none;cursor:pointer}
+.venue-switch option{background:#141416;color:#fff}
+.chips .guard-state{display:none}
+.brandmark{position:fixed;top:2vh;left:2.4vw;z-index:10;display:block;color:inherit;text-decoration:none;cursor:pointer;font-family:Anton,Impact,sans-serif;font-size:4.2vh;letter-spacing:.01em}
 .brandmark span{color:var(--g)}
+.brandmark:focus-visible{outline:2px solid var(--g);outline-offset:4px}
 
 .view{position:fixed;inset:0;z-index:5;padding:11vh 4vw 7vh}
 
 /* ---- lobby ---- */
 .lobby{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5vw;align-items:center}
-.lobby h1{font-size:13vh;line-height:.95;margin:0}
+.lobby h1{font-size:clamp(48px,10.5vh,118px);line-height:.95;margin:0}
 .lobby .url{font:700 4.4vh/1.1 Inter,sans-serif;margin-top:3.5vh;color:var(--g);overflow-wrap:anywhere}
 .lobby .how{font-size:2.6vh;color:var(--body);margin-top:1.6vh;max-width:40ch}
 .lobby .how strong{display:block;color:var(--g);margin-bottom:.6em}
@@ -43,9 +67,9 @@ body[data-view=sold] .shade,body[data-view=unsold] .shade{background:linear-grad
 .names li{list-style:none;padding:.7vh 1.4vh;border-radius:999px;background:rgba(255,255,255,.1);font:600 2.2vh Inter,sans-serif;animation:pop .5s cubic-bezier(.2,.9,.3,1.3)}
 @keyframes pop{from{opacity:0;transform:scale(.6)}}
 .qrtile{background:#fff;padding:2.4vh;border-radius:2.4vh;box-shadow:0 0 0 .6vh var(--g),0 0 8vh rgba(43,255,28,.35)}
-.qrtile .qr{width:58vh;height:58vh}
+.qrtile .qr{width:min(48vh,34vw);height:min(48vh,34vw)}
 .qr img,.qr canvas{display:block;width:100%!important;height:100%!important}
-.presenter-hint{position:fixed;left:4vw;bottom:3vh;z-index:10;display:flex;align-items:center;gap:1.4vw;font:600 1.8vh Inter,sans-serif;color:var(--meta)}
+.presenter-hint{position:fixed;left:4vw;bottom:3vh;z-index:20;display:flex;align-items:center;gap:1.4vw;font:600 1.8vh Inter,sans-serif;color:var(--meta)}
 .presenter-hint kbd{font:700 1.6vh Inter,sans-serif;padding:.3vh .9vh;border-radius:.6vh;border:1px solid rgba(255,255,255,.25);color:var(--ink)}
 .reset-btn{font:700 1.7vh Inter,sans-serif;padding:.9vh 1.8vh;border-radius:999px;border:1px solid rgba(255,255,255,.3);background:rgba(20,20,22,.85);color:var(--ink);cursor:pointer}
 .reset-btn:hover{border-color:var(--red);color:#fff;background:var(--red)}
@@ -70,26 +94,117 @@ body[data-view=sold] .shade,body[data-view=unsold] .shade{background:linear-grad
 @keyframes flash{0%{box-shadow:0 0 0 .5vh #fff}100%{box-shadow:none}}
 .empty{font:600 3vh Inter,sans-serif;color:var(--meta);padding:3vh 0}
 
-.side{display:flex;flex-direction:column;gap:2.4vh;min-height:0}
+.side{display:flex;flex-direction:column;gap:1.6vh;min-height:0}
 .timer .lab,.top .lab{font:600 2.2vh Inter,sans-serif;color:var(--body)}
-.timer .d{font-size:13vh;font-variant-numeric:tabular-nums}
+.timer .d{font-size:10.5vh;font-variant-numeric:tabular-nums}
 .timer.hot .d{color:var(--red)}
 .timer.ext .d{animation:ext .7s ease-out}
 @keyframes ext{0%{transform:scale(1.15);color:#fff}}
-.top .d{font-size:16vh;color:var(--g);line-height:.88}
+.top .d{font-size:13vh;color:var(--g);line-height:.88}
 .top .who{font:700 3vh Inter,sans-serif;margin-top:1vh;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .top .d.bump{animation:bump .55s cubic-bezier(.2,.9,.3,1.4)}
 @keyframes bump{0%{transform:scale(1.12);color:#fff}}
 .mini{display:flex;gap:1.6vh;align-items:center;margin-top:auto}
 .mini .qrtile{flex:0 0 auto;padding:1vh;border-radius:1.2vh;box-shadow:none}
-.mini .qr{width:14vh;height:14vh}
+.mini .qr{width:12vh;height:12vh}
+.rows{overflow:hidden}
+.row{height:5.6vh}
+.view.live{padding-bottom:9vh}
+.hype-chart{width:100%;height:7vh;display:block;margin-top:.6vh;border-radius:.6vh;background:#101012}
+.hype-actions{display:flex;gap:.8vw;margin-top:.8vh}
+.hype-actions button,.award-btn{font:700 1.35vh Inter,sans-serif;border:1px solid var(--line);border-radius:.7vh;padding:.65vh .7vw;min-height:3.4vh;background:#202023;color:var(--ink);cursor:pointer}
+.hype-intel{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:stretch;gap:.8vw;margin-top:.5vh}
+.hype-intel .hype-chart{height:7.4vh;margin:0}
+.signal-list{display:grid;gap:.45vh;align-content:stretch}
+.signal{min-width:0;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:.35vh .5vw;padding:.35vh .5vw;border:1px solid rgba(255,255,255,.06);border-radius:.5vh;background:rgba(6,7,9,.55)}
+.signal label{grid-column:1/-1;color:var(--meta);font:700 clamp(8px,.95vh,12px)/1 Inter,sans-serif;letter-spacing:.03em;white-space:nowrap}
+.signal b{overflow:hidden;text-overflow:ellipsis;color:var(--g);font:800 clamp(8px,.95vh,12px)/1 Inter,sans-serif;white-space:nowrap}
+.signal.context b{color:var(--g)}
+.signal.context.paused b{color:#ffc247}
+.signal.context.paused .signal-track i{background:#ffc247}
+.signal-track{height:.45vh;min-height:3px;border-radius:999px;background:#28282b;overflow:hidden}
+.signal-track i{display:block;width:0;height:100%;border-radius:inherit;background:var(--g);transition:width .3s ease}
+.guard-controls{display:flex;align-items:center;gap:.8vw;margin-top:.65vh}
+.guard-toggle{font:700 1.15vh Inter,sans-serif;border:1px solid rgba(255,194,71,.5);border-radius:999px;padding:.55vh .8vw;min-height:3vh;background:rgba(255,194,71,.1);color:#ffc247;cursor:pointer}
+.guard-toggle[aria-pressed="true"]{background:rgba(255,194,71,.18);box-shadow:0 0 1.5vh rgba(255,194,71,.2)}
+.guard-notice{display:none;color:#ffc247;font:900 1.15vh Inter,sans-serif;letter-spacing:.035em}
+body.guard-active .guard-notice{display:block}
+.venue-economics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5vw;margin-top:-.6vh;padding:.55vh .75vw;border:1px solid rgba(255,255,255,.08);border-radius:.8vh;background:rgba(12,13,15,.78)}
+.venue-stat{min-width:0}
+.venue-stat span{display:block;color:var(--meta);font:700 clamp(8px,.95vh,12px)/1.1 Inter,sans-serif;text-transform:uppercase;letter-spacing:.035em}
+.venue-stat strong{display:block;margin-top:.25vh;color:var(--ink);font:800 clamp(10px,1.25vh,16px)/1.1 Inter,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.venue-stat small{display:block;margin-top:.15vh;color:var(--body);font:500 clamp(8px,.85vh,11px)/1.1 Inter,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sold-brand{--ad-accent:var(--stage-palette,#2BFF1C);border-color:var(--ad-accent);box-shadow:0 0 0 .45vh var(--ad-accent),0 0 2.4vh var(--ad-accent);transition:border-color 1.2s ease,box-shadow 1.2s ease}
+.sold-promo{color:var(--ad-accent);transition:color 1.2s ease}
+.palette-label{display:block;margin-top:.35vh;color:var(--ad-accent);font:800 clamp(8px,.85vh,11px)/1.1 Inter,sans-serif;letter-spacing:.045em;transition:color 1.2s ease}
+.award-btn{background:var(--red);border-color:var(--red)}
+.sold-brand{position:fixed;z-index:12;left:50%;top:35vh;transform:translateX(-50%);width:clamp(150px,12vw,220px);padding:1vh;border:2px solid var(--ad-accent);border-radius:1vh;background:#050506;color:#fff;box-shadow:0 0 0 .45vh var(--ad-accent),0 0 2.4vh var(--ad-accent);text-align:center}
+.sold-brand-name{display:block;color:#fff;font:900 clamp(14px,1.45vh,20px)/1.15 Inter,sans-serif;overflow-wrap:anywhere;margin:0 auto .5vh}
+.sold-promo{display:block;color:var(--ad-accent);background:#111;padding:.5vh .4vw;font:900 clamp(12px,1.25vh,18px)/1.2 Inter,sans-serif;letter-spacing:.025em}
+.sold-qr{width:min(7vw,12vh);height:min(7vw,12vh);min-width:66px;min-height:66px;margin:.6vh auto;background:#fff;padding:3px}
+.sold-qr img,.sold-qr canvas{display:block;width:100%!important;height:100%!important}
+.sold-link{display:block;color:#fff;font:700 1vh Inter,sans-serif;text-decoration:underline;overflow-wrap:anywhere}
+.ad-count{margin-top:.6vh;color:#fff;font:700 1vh Inter,sans-serif}
+.ad-time{height:.6vh;margin-top:.3vh;border-radius:999px;background:#3a3a3a;overflow:hidden}
+.ad-time i{display:block;width:100%;height:100%;background:var(--g);transform-origin:left center;transition:transform .25s linear}
+.sold-scene{pointer-events:none}
+.sold-telemetry{position:fixed;left:4vw;right:4vw;bottom:9vh;z-index:12;display:grid;grid-template-columns:1fr auto;align-items:center;gap:.5vh 1vw;padding:1vh 1.2vw;border:1px solid rgba(255,255,255,.14);border-radius:1vh;background:rgba(5,5,6,.86);backdrop-filter:blur(8px);font:700 clamp(10px,1.35vh,17px) Inter,sans-serif;color:var(--body);pointer-events:none}
+.sold-telemetry strong{color:var(--ink)}
+.sold-telemetry .economics{grid-column:1/-1;color:var(--g);font-size:clamp(10px,1.2vh,15px)}
+.sold-telemetry .footer-copy{font-size:clamp(9px,1.1vh,14px)}
+.sold-telemetry .palette-state{color:var(--stage-palette,#2BFF1C);font-size:clamp(8px,.95vh,12px);white-space:nowrap}
+body[data-ad-slot="Outer Left"] .sold-brand{left:2vw;right:auto;top:42vh;transform:none}
+body[data-ad-slot="Main Left"] .sold-brand{left:22vw;right:auto;top:35vh;transform:none}
+body[data-ad-slot="Center Stage"] .sold-brand{left:50%;right:auto;top:30vh;transform:translateX(-50%)}
+body[data-ad-slot="Main Right"] .sold-brand{left:auto;right:22vw;top:35vh;transform:none}
+body[data-ad-slot="Outer Right"] .sold-brand{left:auto;right:2vw;top:42vh;transform:none}
+@media(max-width:700px){
+  .sold-brand{width:clamp(136px,37vw,190px)}
+  body[data-ad-slot="Outer Left"] .sold-brand{left:2vw;top:42vh}
+  body[data-ad-slot="Main Left"] .sold-brand{left:14vw;top:35vh}
+  body[data-ad-slot="Center Stage"] .sold-brand{left:50%;top:30vh;transform:translateX(-50%)}
+  body[data-ad-slot="Main Right"] .sold-brand{right:14vw;top:35vh}
+  body[data-ad-slot="Outer Right"] .sold-brand{right:2vw;top:42vh}
+}
+@media(max-width:800px){
+  .chips{top:1.2vh;right:1.5vw;gap:4px}
+  .venue-switch{gap:4px;padding:4px 6px}
+  .venue-switch select{max-width:29vw;font-size:10px}
+  .chips .chip{padding:.5em .7em}
+  .live{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:2vw}
+  .side{gap:.9vh}
+  .hype-panel{padding:.9vh 1vw}
+  .hype-reading{margin-top:.3vh}
+  .hype-intel .hype-chart{height:6vh}
+  .hype-controls{margin-top:.6vh}
+  .hype-actions{margin-top:.4vh}
+  .venue-economics{gap:.35vw;padding:.45vh .5vw}
+  .mini .qrtile{padding:.5vh}
+  .mini .qr{width:9vh;height:9vh}
+  .sold-telemetry{left:2vw;right:2vw;bottom:7vh}
+}
+.take .who{font-size:clamp(6vh,14vh,18vh);line-height:.9;overflow-wrap:anywhere;word-break:break-word;max-width:92vw}
 .mini p{flex:1;min-width:0;margin:0;font:600 2.2vh Inter,sans-serif;color:var(--body)}
 .mini b{display:block;color:var(--g);font-size:2.6vh;overflow-wrap:anywhere}
-.tick{list-style:none;margin:0;padding:0;display:grid;gap:.6vh}
-.tick li{display:flex;justify-content:space-between;gap:1vw;font:600 2vh Inter,sans-serif;color:var(--body);padding:.6vh 1vw;border-radius:.8vh;background:rgba(255,255,255,.05)}
-.tick li:first-child{color:var(--ink);animation:tin .4s ease-out}
-@keyframes tin{from{opacity:0;transform:translateY(-1vh)}}
-.tick b{color:var(--ink);font-variant-numeric:tabular-nums}
+.hype-panel{padding:1.6vh 1.4vw;border:1px solid var(--line);border-radius:1.2vh;background:rgba(20,20,22,.86)}
+.hype-head{display:flex;justify-content:space-between;align-items:center;gap:1vw}
+.hype-head strong{font:700 2.2vh Inter,sans-serif}
+.hype-badge{font:700 1.25vh Inter,sans-serif;letter-spacing:.04em;padding:.5em .8em;border-radius:999px;background:rgba(43,255,28,.12);color:var(--g)}
+.hype-badge.sim{background:rgba(255,194,71,.14);color:#ffc247}
+.hype-reading{display:flex;align-items:baseline;gap:.7vw;margin-top:.7vh}
+.hype-reading .d{font-size:5.2vh;color:var(--g);font-variant-numeric:tabular-nums}
+.hype-reading small{font:500 1.5vh Inter,sans-serif;color:var(--meta)}
+.hype-meter{height:.8vh;margin-top:.8vh;border-radius:999px;background:#28282b;overflow:hidden}
+.hype-meter span{display:block;width:0;height:100%;background:var(--g);transition:width .4s}
+.hype-meta{margin-top:.7vh;font:500 1.45vh Inter,sans-serif;color:var(--body)}
+.hype-controls{display:grid;grid-template-columns:1fr auto;gap:.7vh .8vw;margin-top:1.2vh;align-items:center}
+.hype-controls select,.hype-controls button{font:600 1.35vh Inter,sans-serif;color:var(--ink);background:#202023;border:1px solid var(--line);border-radius:.7vh;padding:.65vh .7vw;min-height:3.4vh}
+.hype-controls button{cursor:pointer;background:var(--g);color:#000;border-color:var(--g)}
+.hype-controls label{grid-column:1/-1;font:500 1.3vh Inter,sans-serif;color:var(--body)}
+.hype-controls input{accent-color:var(--g)}
+.foh{margin-top:.8vh;font:600 1.3vh Inter,sans-serif}
+.foh button{font:inherit;color:var(--ink);background:#202023;border:1px solid var(--line);border-radius:.7vh;padding:.6vh .7vw;cursor:pointer}
+.foh-note{display:block;margin-top:.5vh;color:var(--meta);font-weight:400}
 
 /* ---- sold / unsold takeover ---- */
 .take{display:flex;flex-direction:column;justify-content:flex-end;padding-bottom:8vh;animation:curtain 1.3s cubic-bezier(.76,0,.24,1)}
@@ -103,6 +218,35 @@ body[data-view=sold] .shade,body[data-view=unsold] .shade{background:linear-grad
 @keyframes up{from{opacity:0;transform:translateY(4vh)}}
 
 .toast{position:fixed;left:50%;bottom:4vh;transform:translateX(-50%);z-index:20;padding:1.4vh 2.4vh;border-radius:999px;background:var(--red);color:#fff;font:700 2.2vh Inter,sans-serif}
+.mode-copy{grid-column:1/-1;color:var(--body);font-size:clamp(9px,1vh,13px)}
+@media(max-width:1400px) and (max-height:800px){
+  .view.live{padding:9vh 3vw 7vh}
+  .side{gap:.8vh}
+  .timer .d{font-size:7vh}
+  .top .d{font-size:9vh}
+  .top .who{font-size:2.2vh;margin-top:.4vh}
+  .hype-panel{padding:.8vh .8vw}
+  .hype-reading{margin-top:.3vh}
+  .hype-reading .d{font-size:3.8vh}
+  .hype-meter{margin-top:.4vh}
+  .hype-meta{margin-top:.35vh;font-size:1.2vh}
+  .hype-intel{gap:.5vw;margin-top:.35vh}
+  .hype-intel .hype-chart{height:5vh}
+  .signal-list{gap:.25vh}
+  .signal{gap:.2vh .35vw;padding:.2vh .35vw}
+  .guard-controls{margin-top:.35vh}
+  .guard-toggle{font-size:1vh;min-height:2.6vh;padding:.35vh .6vw}
+  .hype-actions{margin-top:.3vh}
+  .hype-actions button,.award-btn{font-size:1.1vh;min-height:2.6vh;padding:.4vh .5vw}
+  .hype-controls{gap:.4vh .5vw;margin-top:.45vh}
+  .hype-controls select,.hype-controls button{font-size:1.1vh;min-height:2.6vh;padding:.35vh .5vw}
+  .hype-controls label{font-size:1vh}
+  .venue-economics{padding:.35vh .5vw}
+  .mini .qr{width:8vh;height:8vh}
+  .mini .qrtile{padding:.4vh}
+  .mini p{font-size:1.7vh}
+  .mini b{font-size:2vh}
+}
 @media (prefers-reduced-motion:reduce){.take,.take>*{animation:none}}
 </style>
 </head>
@@ -110,9 +254,15 @@ body[data-view=sold] .shade,body[data-view=unsold] .shade{background:linear-grad
 <canvas id="stage" aria-hidden="true"></canvas>
 <div class="shade"></div>
 
-<div class="brandmark">HYPE<span>DROP</span></div>
+<a class="brandmark" href="/" aria-label="HypeDrop home page">HYPE<span>DROP</span></a>
 <div class="chips">
-  <span class="chip" id="presenter" hidden>Presenter</span>
+  <label class="venue-switch" for="venueProfile"><span>Venue</span>
+    <select id="venueProfile" aria-label="Venue profile">
+      <option value="beach">Beach, Please! Main (155K)</option>
+      <option value="nibiru">NIBIRU Night (42K)</option>
+      <option value="demo">Demo Room</option>
+    </select>
+  </label>
   <span class="chip" id="net"><i class="dot"></i><b id="netTxt">Connecting</b></span>
 </div>
 
@@ -121,8 +271,8 @@ body[data-view=sold] .shade,body[data-view=unsold] .shade{background:linear-grad
   <div>
     <h1 class="d">Scan to bid on the drop</h1>
     <div class="url" id="url"></div>
-    <div class="how"><strong>Demo: Judges act as businesses.</strong> Pick a nickname, get a fake budget. Highest bid when the timer hits zero takes over the stage screens.</div>
-    <div class="joined"><span class="d" id="count">0</span><span id="countTxt">people in</span></div>
+    <div class="how"><strong>Brand campaign auction</strong>Choose a name, offer type and LED corner, then bid with demo funds. The winning campaign appears on the stage for 15 seconds.</div>
+    <div class="joined"><span class="d" id="count">0</span><span id="countTxt">brands in</span></div>
     <ul class="names" id="names"></ul>
   </div>
   <div class="qrtile"><div class="qr" id="qrBig"></div></div>
@@ -135,26 +285,78 @@ body[data-view=sold] .shade,body[data-view=unsold] .shade{background:linear-grad
     <ol class="rows" id="rows"></ol>
   </div>
   <div class="side">
-    <div class="timer" id="timerWrap"><div class="lab">Time left</div><div class="d" id="timer">0:45</div></div>
+    <div class="timer" id="timerWrap"><div class="lab">Time left</div><div class="d" id="timer">--:--</div></div>
     <div class="top"><div class="lab">Top bid</div><div class="d" id="topAmt"></div><div class="who" id="topWho"></div></div>
-    <ul class="tick" id="tick"></ul>
+    <div class="hype-panel" aria-live="polite">
+      <div class="hype-head"><strong>AI Hype Engine · Hype Score</strong><span class="hype-badge sim" id="hypeBadge">SIMULATION MODE</span></div>
+      <div class="hype-reading"><span class="d" id="hypeValue">0.00</span><small>/ 1.00</small></div>
+      <div class="hype-meter" role="meter" aria-label="Hype Score" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0" id="hypeMeter"><span id="hypeMeterFill"></span></div>
+      <div class="hype-meta" id="hypeMeta">Waiting for score input.</div>
+      <div class="hype-intel">
+        <canvas class="hype-chart" id="hypeChart" aria-label="Animated Hype Score waveform"></canvas>
+        <div class="signal-list" aria-label="Live festival context signals">
+          <div class="signal"><label>BASS / BUILD-UP</label><div class="signal-track"><i id="bassSignal"></i></div><b id="bassSignalLabel">ANALYZING</b></div>
+          <div class="signal"><label>CROWD INTENSITY</label><div class="signal-track"><i id="crowdSignal"></i></div><b id="crowdSignalLabel">SIMULATED</b></div>
+          <div class="signal context" id="contextSignal"><label>CONTEXT GUARD</label><div class="signal-track"><i id="contextSignalFill"></i></div><b id="contextSignalLabel">SAFE · HIGH-ENERGY DROP</b></div>
+        </div>
+      </div>
+      <div class="guard-controls">
+        <button class="guard-toggle" id="guardToggle" type="button" aria-pressed="false">Guard: Ballad / Tribute</button>
+        <strong class="guard-notice" id="guardNotice" role="status">AD PAUSED — PROTECTING ARTIST MOMENT</strong>
+      </div>
+      <div class="hype-actions">
+        <button id="hypeMic" type="button">[Audio: Simulated]</button>
+        <button id="sandboxRival" type="button" hidden>[Sandbox] Simulate Rival Bid</button>
+      </div>
+      <div class="hype-controls">
+        <select id="hypeSource" aria-label="Hype Score source">
+          <option value="mobile">Live public · mobile sensors</option>
+          <option value="foh">FOH · local audio</option>
+          <option value="simulation">Demo simulated</option>
+          <option value="external_feed">External sensor feed</option>
+        </select>
+        <button id="saveHypeMode" type="button">Save source</button>
+        <label><input id="autoOpen" type="checkbox"> Auto-open demo bidding ~6 s before predicted peak</label>
+      </div>
+      <div class="foh" id="fohControl" hidden>
+        <button id="fohFallback" type="button" hidden>Switch to FOH fallback</button>
+        <button id="fohMic" type="button">Enable local FOH audio</button>
+        <span class="foh-note">Audio is analyzed in this browser only; no recording or audio upload.</span>
+      </div>
+    </div>
+    <div class="venue-economics" id="venueEconomics" aria-label="Live stage slot economics">
+      <div class="venue-stat"><span>Active LED corner</span><strong id="liveLedSize">44 m²</strong><small id="liveLedBase">4% of 1,100 m²</small></div>
+      <div class="venue-stat"><span>Live cost / fan</span><strong id="liveCpf">€0.00 / fan</strong><small id="liveCrowd">155,000 active crowd</small></div>
+      <div class="venue-stat"><span>Artist share · 37.5%</span><strong id="liveArtistPayout">+€0</strong><small id="liveArtistSettlement">to Artist · settled post-show</small><small id="liveConversion">Flash Deal</small></div>
+    </div>
     <div class="mini"><div class="qrtile"><div class="qr" id="qrSmall"></div></div><p>Still time to join<b id="urlSmall"></b></p></div>
   </div>
 </section>
 
 <!-- closed -->
-<section class="view take" data-view="sold" hidden>
-  <div class="lab">Sold to</div>
-  <div class="d who" id="winName"></div>
-  <div class="d amt" id="winAmt"></div>
-</section>
+<section class="view sold-scene" data-view="sold" hidden aria-label="Winning brand campaign shown on the stage LED corner"></section>
+<div class="sold-brand" id="soldBrand" hidden>
+  <strong class="sold-brand-name" id="soldBrandName"></strong>
+  <strong class="sold-promo" id="soldPromoText"></strong>
+  <span class="palette-label">AI PALETTE MATCH: ACTIVE</span>
+  <div class="sold-qr" id="soldQr" aria-label="Scan for campaign offer"></div>
+  <a class="sold-link" id="soldLink" target="_blank" rel="noopener"></a>
+  <div class="ad-count"><span id="soldCountdown">15</span>s remaining<div class="ad-time"><i id="soldProgress"></i></div></div>
+</div>
+<div class="sold-telemetry" id="soldTelemetry" hidden>
+  <strong id="soldVenueTitle">Beach, Please! Main · 155,000 active crowd</strong>
+  <span class="palette-state">AI PALETTE MATCH · ACTIVE</span>
+  <div class="economics" id="soldEconomics"></div>
+  <span class="footer-copy">15s corner slot · 4% of LED wall · 37.5% artist rev-share · Crowd scans straight from stage</span>
+  <span class="mode-copy" id="soldMode"></span>
+</div>
 <section class="view take" data-view="unsold" hidden>
   <div class="lab">Time's up</div>
   <div class="d who">No bids</div>
   <p>Nobody bid, so this moment stays unsold.</p>
 </section>
 
-<div class="presenter-hint" id="hint"><span id="hintTxt"></span><button class="reset-btn go" id="startBtn" type="button" hidden>Open bidding</button><button class="reset-btn" id="resetBtn" type="button">Reset round</button></div>
+<div class="presenter-hint" id="hint"><span id="hintTxt"></span><button class="reset-btn go" id="startBtn" type="button" hidden>Open bidding</button><button class="award-btn" id="awardBtn" type="button" hidden>Award Now (E)</button><button class="reset-btn" id="resetBtn" type="button" hidden>Reset round</button></div>
 <div class="toast" id="toast" hidden role="alert"></div>
 
 <script src="config.js"></script>

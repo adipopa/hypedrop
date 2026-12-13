@@ -13,7 +13,10 @@ export const ERRORS = {
   BID_TOO_LOW: 'Someone got there first. Your amount moved up.',
   OVER_BUDGET: "That's more than your budget.",
   ALREADY_TOP: 'You already have the top bid.',
+  AD_PAUSED: 'Bidding is paused to protect the artist moment.',
   BAD_KEY: 'Wrong presenter key.',
+  AUTH_REQUIRED: 'Presenter session expired. Enter the key again.',
+  SERVER_NOT_CONFIGURED: 'Server secrets are not configured.',
   NOT_CONFIGURED: "The auction isn't connected yet."
 };
 export const errorCopy = err => ERRORS[err && err.message] || 'Could not reach the auction. Try again.';
